@@ -1,0 +1,402 @@
+[
+  {
+    "id": "BitCA_About:Club identity",
+    "sheet": "BitCA_About",
+    "question": "What is BitCA?",
+    "answer": "BitCA is the departmental technical club of the Department of Computer Applications at K.C. College, under HSNC University. “Bit” refers to a technical reference and “CA” stands for Computer Applications. It was established in 2025 by members of the first BCA batch.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BitCA_About:Mission",
+    "sheet": "BitCA_About",
+    "question": "What is BitCA's mission?",
+    "answer": "BitCA aims to empower students with practical technological knowledge, innovation and collaborative learning, creating opportunities to explore emerging technologies, develop real-world skills and build a community.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BitCA_About:Activities",
+    "sheet": "BitCA_About",
+    "question": "What does BitCA do?",
+    "answer": "BitCA conducts hackathons, guest lectures, technical seminars, technical workshops and industrial visits. It also organizes Visionexa, the club’s technology festival.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BitCA_About:Founders",
+    "sheet": "BitCA_About",
+    "question": "Who founded BitCA?",
+    "answer": "Khushi Parmar, Kritika Penta, Aadil Khan, Siddha Kadam and Rukaiya Mithaiwala.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Membership:Eligibility",
+    "sheet": "Membership",
+    "question": "Who can join BitCA?",
+    "answer": "Students interested in technology from K.C. College can join BitCA. Membership is not limited to BCA; interested IT and Computer Science students may also join.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Membership:Registration",
+    "sheet": "Membership",
+    "question": "How do I join BitCA?",
+    "answer": "Club membership registration is completed through the club’s Google Form.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Membership:Membership fee",
+    "sheet": "Membership",
+    "question": "How much is BitCA membership?",
+    "answer": "The BitCA club membership fee is ₹250.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Team:Current core team",
+    "sheet": "Team",
+    "question": "Who are the current BitCA core members?",
+    "answer": "Pratham Shikotra, Sumaiya Khan, Yashvi Mehta and Shreya Chindarkar are the current Core Executive Members. The current structure is not described as President / Vice President roles.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Team:Faculty coordinator",
+    "sheet": "Team",
+    "question": "Who is the faculty coordinator?",
+    "answer": "Dr. Geeta Deshwal is the faculty coordinator for BitCA.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BCA:Overview",
+    "sheet": "BCA",
+    "question": "What is the BCA programme?",
+    "answer": "The BCA programme at K.C. College is a three-year undergraduate course with an academic focus on Artificial Intelligence and Machine Learning. An Honors pathway may be available to eligible students, subject to applicable criteria.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BCA:Eligibility",
+    "sheet": "BCA",
+    "question": "What are BCA eligibility criteria?",
+    "answer": "The available information states a minimum of 45% in Class 12 and the applicable X-CET admissions process. Check the latest official admission notice for current criteria and dates.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BCA:Subjects",
+    "sheet": "BCA",
+    "question": "What subjects are taught in BCA?",
+    "answer": "Subjects mentioned include Python, Feature Engineering, Machine Learning, Generative AI, Artificial Intelligence, Web Technology, Mathematics, Statistics and EMSP. Subjects vary by semester.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BCA:Faculty",
+    "sheet": "BCA",
+    "question": "Who teaches BCA?",
+    "answer": "Faculty names shared include Geeta Ma’am, Dr. Geeta Prajapati and Divya Ma’am.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BCA:Final-year project",
+    "sheet": "BCA",
+    "question": "Is there a final-year project?",
+    "answer": "BCA students complete a major project in their final year.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "BCA:Attendance",
+    "sheet": "BCA",
+    "question": "What is the attendance requirement?",
+    "answer": "The attendance requirement shared for BCA is 75%. Confirm applicable rules with the department for your academic year.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "College:Official name",
+    "sheet": "College",
+    "question": "What is K.C. College's full name?",
+    "answer": "Kishinchand Chellaram College (K.C. College).",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "College:Address",
+    "sheet": "College",
+    "question": "Where is K.C. College?",
+    "answer": "Kishinchand Chellaram College, Vidyasagar Principal K.M. Kundnani Chowk, 124, Dinshaw Wachha Road, Churchgate, Mumbai – 400020, Maharashtra, India.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "College:University",
+    "sheet": "College",
+    "question": "Which university is K.C. College associated with?",
+    "answer": "K.C. College is associated with HSNC University. HSNC stands for Hyderabad (Sind) National Collegiate University.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "College:Principal",
+    "sheet": "College",
+    "question": "Who is the I/C Principal?",
+    "answer": "Dr. Tejashree V. Shanbhag is the I/C Principal of K.C. College.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "College:Facilities",
+    "sheet": "College",
+    "question": "What facilities are available?",
+    "answer": "Facilities include a library, laboratories, an auditorium and computer laboratories. Access may be subject to college rules and permissions.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "College:Vice Chancellor",
+    "sheet": "College",
+    "question": "Who is the Vice Chancellor of HSNC University?",
+    "answer": "Dr. Hemlata K. Baghla.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Overview",
+    "sheet": "Visionexa",
+    "question": "What is Visionexa?",
+    "answer": "Visionexa is BitCA’s technology festival, bringing together technology and creative festival experiences.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Theme",
+    "sheet": "Visionexa",
+    "question": "What is the theme?",
+    "answer": "The current theme is “Multiverse”.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Tagline",
+    "sheet": "Visionexa",
+    "question": "What is the Multiverse tagline?",
+    "answer": "“What If Reality Was Never Real?”",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Website branding",
+    "sheet": "Visionexa",
+    "question": "What is the website branding?",
+    "answer": "The website also uses “MULTIVERSE 404” and “REALITY NOT FOUND.” Use both branding styles in chatbot content.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Dates",
+    "sheet": "Visionexa",
+    "question": "When is Visionexa?",
+    "answer": "The fest dates are 21 and 22 December. The year has not yet been confirmed.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Venue",
+    "sheet": "Visionexa",
+    "question": "Where will Visionexa be held?",
+    "answer": "K.C. College, Churchgate, Mumbai, Maharashtra, India.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Participation",
+    "sheet": "Visionexa",
+    "question": "Who can participate?",
+    "answer": "Students from any college can participate.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Registration",
+    "sheet": "Visionexa",
+    "question": "How do I register?",
+    "answer": "Registration can be completed through the Visionexa website.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Entry fee",
+    "sheet": "Visionexa",
+    "question": "Is fest entry free?",
+    "answer": "Yes. Entry to Visionexa is free.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Event lineup",
+    "sheet": "Visionexa",
+    "question": "What events are happening?",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Daily timings",
+    "sheet": "Visionexa",
+    "question": "What are the fest timings?",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Visionexa:Contact",
+    "sheet": "Visionexa",
+    "question": "Who can I contact?",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:Techverse",
+    "sheet": "Universes",
+    "question": "Techverse",
+    "answer": "Technical side of Visionexa: innovation, building, coding and experimentation. The website mentions coding challenges, web development and digital problem-solving as possible experiences.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:Gameverse",
+    "sheet": "Universes",
+    "question": "Gameverse",
+    "answer": "Gaming and play. Existing chatbot knowledge mentions PUBG and FIFA competitions; specific rules and schedules are pending.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:Vibeverse",
+    "sheet": "Universes",
+    "question": "Vibeverse",
+    "answer": "Expression through dance, music, singing and creative performances.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:AIverse",
+    "sheet": "Universes",
+    "question": "AIverse",
+    "answer": "Artificial intelligence, human–AI collaboration and innovation.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:Cyberverse",
+    "sheet": "Universes",
+    "question": "Cyberverse",
+    "answer": "Cybersecurity, digital survival, privacy and security challenges.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:Humanverse",
+    "sheet": "Universes",
+    "question": "Humanverse",
+    "answer": "Human identity, creative expression, original ideas and human-centred challenges.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Universes:Metaverse",
+    "sheet": "Universes",
+    "question": "Metaverse",
+    "answer": "The seventh universe, confirmed by the user. A detailed official description or event list has not yet been supplied.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Final event lineup",
+    "sheet": "Events",
+    "question": "Final event lineup",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Individual event rules",
+    "sheet": "Events",
+    "question": "Individual event rules",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Event schedules",
+    "sheet": "Events",
+    "question": "Event schedules",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Prizes",
+    "sheet": "Events",
+    "question": "Prizes",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Team sizes",
+    "sheet": "Events",
+    "question": "Team sizes",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Daily fest timings",
+    "sheet": "Events",
+    "question": "Daily fest timings",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "Events:Registration URL",
+    "sheet": "Events",
+    "question": "Registration URL",
+    "answer": "Registration through the Visionexa website",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "FAQs:How many universes are there?",
+    "sheet": "FAQs",
+    "question": "How many universes are there?",
+    "answer": "There are seven: Techverse, Gameverse, Vibeverse, AIverse, Cyberverse, Humanverse and Metaverse.",
+    "status": "APPROVED",
+    "aliases": ""
+  },
+  {
+    "id": "FAQs:What are the event rules and prizes?",
+    "sheet": "FAQs",
+    "question": "What are the event rules and prizes?",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  },
+  {
+    "id": "FAQs:Who was in the previous leadership?",
+    "sheet": "FAQs",
+    "question": "Who was in the previous leadership?",
+    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
+    "status": "PENDING",
+    "aliases": ""
+  }
+]

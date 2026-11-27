@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050912"><meta name="description" content="MULTIVERSE 404 — What if reality was never real? Explore seven universes.">
+<title>MULTIVERSE 404 — Reality Not Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/techverse-bg.webp"><link rel="preload" as="image" href="assets/tech.webp">
+<style>
+:root{color-scheme:dark;--accent:#42d9ff;--accent-rgb:66,217,255;--bg:#050912;--panel:rgba(5,12,24,.76);--line:rgba(176,220,255,.16);--muted:#9aafc4;--ease:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:#f4f8ff;font-family:Rajdhani,Arial,sans-serif}button{font:inherit;color:inherit}button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}#world{position:fixed;inset:0;z-index:0;cursor:grab;touch-action:none}#world.dragging{cursor:grabbing}#world canvas{display:block;width:100%;height:100%}.ambient{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 56%,transparent 25%,rgba(2,5,12,.28) 75%,rgba(2,5,12,.76) 100%),linear-gradient(180deg,rgba(3,7,15,.5),transparent 25%,transparent 70%,rgba(3,7,15,.66))}.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+header{position:fixed;z-index:10;top:0;left:0;right:0;padding:max(clamp(16px,3vw,34px),env(safe-area-inset-top)) max(clamp(18px,4vw,54px),env(safe-area-inset-right)) 0 max(clamp(18px,4vw,54px),env(safe-area-inset-left));display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}.brand,.top-status{pointer-events:auto}.eyebrow,.micro{font-family:Orbitron,sans-serif;text-transform:uppercase;letter-spacing:.2em}.eyebrow{font-size:9px;color:#9cb2c8;display:flex;align-items:center;gap:9px}.pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 13px var(--accent);animation:pulse 2.4s infinite}.brand h1{font:800 clamp(20px,3vw,34px)/1.1 Orbitron,sans-serif;letter-spacing:.07em;margin:9px 0 0}.brand h1 span{color:var(--accent);transition:color .5s}.tagline{font-size:12px;letter-spacing:.18em;color:#b4c4d6;margin-top:7px;text-transform:uppercase}.top-status{border:1px solid var(--line);background:rgba(4,10,20,.58);backdrop-filter:blur(12px);border-radius:12px;padding:10px 14px;text-align:right}.top-status b{display:block;font:600 9px Orbitron,sans-serif;letter-spacing:.14em;color:#91a9bf}.top-status span{font:600 11px Orbitron,sans-serif;color:#9af1c8;display:block;margin-top:5px}
+.return-nexus-btn{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;padding:7px 14px;min-height:36px;border-radius:10px;border:1px solid rgba(var(--accent-rgb),.38);background:rgba(4,10,20,.72);color:#e2f4ff;font:600 10px Orbitron,sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.06);transition:border-color .22s,background .22s,transform .22s,box-shadow .22s}.return-nexus-btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.18);box-shadow:0 0 22px rgba(var(--accent-rgb),.28);transform:translateY(-1px)}.return-nexus-btn:active{transform:translateY(0)}@media(max-width:760px){.return-nexus-btn{padding:6px 10px;font-size:9px;margin-bottom:8px}}.hud{position:fixed;z-index:12;left:max(clamp(16px,4vw,54px),env(safe-area-inset-left));top:clamp(152px,22vh,204px);width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - clamp(152px,22vh,204px) - 126px);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 16px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(7,17,31,.88),rgba(4,9,18,.68));backdrop-filter:blur(17px);box-shadow:0 18px 55px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.035);transition:opacity .25s,transform .25s,padding .25s,border-radius .25s,width .25s;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.4) transparent}.hud::-webkit-scrollbar{width:4px}.hud::-webkit-scrollbar-track{background:transparent}.hud::-webkit-scrollbar-thumb{background:rgba(var(--accent-rgb),.4);border-radius:4px}.hud:before{content:"";position:absolute;left:20px;top:-1px;width:54px;height:2px;background:var(--accent);box-shadow:0 0 14px var(--accent);transition:opacity .2s}.hud-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:11px;border-bottom:1px solid rgba(255,255,255,.09);gap:10px;min-width:0}.hud-top-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;flex:1;min-width:0}.hud-label{font:600 clamp(8px,1.1vw,9px) Orbitron,sans-serif;letter-spacing:clamp(0.08em,.4vw,.18em);color:#9bb0c4;white-space:nowrap;line-height:1.2}.sector-code{font:700 clamp(8px,1.1vw,9px) Orbitron,sans-serif;color:var(--accent);letter-spacing:clamp(0.06em,.2vw,.1em);white-space:nowrap;line-height:1.2;display:inline-flex;align-items:center;gap:5px;background:rgba(var(--accent-rgb),.08);border:1px solid rgba(var(--accent-rgb),.22);padding:2px 7px;border-radius:4px}.sector-code:before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}.hud-toggle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:28px;min-height:28px;border-radius:7px;border:1px solid rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.09);color:var(--accent);cursor:pointer;font:700 13px Orbitron,sans-serif;padding:0;line-height:1;transition:all .2s var(--ease);flex-shrink:0}.hud-toggle:hover{background:rgba(var(--accent-rgb),.24);box-shadow:0 0 10px rgba(var(--accent-rgb),.4);transform:scale(1.06)}.hud-toggle:active{transform:scale(.94)}.hud.minimized{width:auto!important;min-width:0;max-width:calc(100vw - 32px);padding:8px 14px!important;border-radius:999px!important;cursor:pointer;box-shadow:0 12px 35px rgba(0,0,0,.5);background:rgba(4,10,20,.88);max-height:none!important;overflow:visible!important}.hud.minimized:before{opacity:0}.hud.minimized .hud-top{padding-bottom:0;border-bottom:0;gap:10px}.hud.minimized .hud-label{display:none}.hud.minimized .sector-code{font-size:10px;letter-spacing:.12em;background:transparent;border-color:transparent;padding:0}.hud.minimized .hud-body{display:none}.hud.minimized .hud-toggle{background:var(--accent);color:#03101a;border-color:var(--accent);width:24px;height:24px;min-width:24px;min-height:24px;font-size:11px}.hud h2{font:800 clamp(22px,2.6vw,29px)/1.15 Orbitron,sans-serif;letter-spacing:.025em;margin:16px 0 8px;color:var(--accent);transition:color .4s}.hud p{font-size:15px;line-height:1.35;color:#c2d0df;margin:0}.event-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}.event-head span:first-child{font:600 9px Orbitron,sans-serif;letter-spacing:.15em;color:#8fa5bb}.event-count{font:600 9px Orbitron,sans-serif;color:var(--accent)}.events{display:grid;gap:7px;max-height:115px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}.event{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075);font-size:13px;color:#e7f0f9}.event span{flex:1;min-width:0;word-break:break-word}.event small{white-space:nowrap;color:var(--accent);font:600 8px Orbitron,sans-serif;flex-shrink:0}.hud-actions{display:flex;gap:9px;margin-top:16px}.primary,.icon-btn,.nav-btn,.debug-toggle{border:0;cursor:pointer;transition:transform .2s var(--ease),background .25s,border-color .25s,box-shadow .25s}.primary{flex:1;min-height:43px;border-radius:10px;background:var(--accent);color:#03101a;font:800 10px Orbitron,sans-serif;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 0 24px rgba(var(--accent-rgb),.18)}.primary:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(var(--accent-rgb),.3)}.primary:active,.icon-btn:active,.nav-btn:active{transform:scale(.97)}.icon-btn{width:43px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.045);color:#c6d5e4;font-size:17px}.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.bottom{position:fixed;z-index:10;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 32px));display:grid;gap:10px}.drag-hint{justify-self:center;display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:999px;border:1px solid rgba(173,216,255,.14);background:rgba(3,9,18,.58);backdrop-filter:blur(10px);font:500 9px Orbitron,sans-serif;letter-spacing:.12em;color:#a8bbce;text-align:center}.drag-hint i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}nav{display:flex;justify-content:center;gap:5px;padding:7px;border:1px solid rgba(174,218,255,.17);border-radius:16px;background:rgba(4,10,20,.84);backdrop-filter:blur(20px);box-shadow:0 15px 45px rgba(0,0,0,.45);overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}.nav-btn{position:relative;flex:1;min-width:max-content;padding:12px 13px;border-radius:10px;background:transparent;color:#9aadc0;font:700 9px Orbitron,sans-serif;letter-spacing:.07em;text-transform:uppercase}.nav-btn:hover{color:#fff;background:rgba(255,255,255,.07)}.nav-btn[aria-pressed=true]{color:#06101a;background:var(--accent);box-shadow:0 0 20px rgba(var(--accent-rgb),.25)}.nav-btn[aria-pressed=true]:after{content:"";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:13px;height:2px;border-radius:2px;background:rgba(0,0,0,.35)}.view-controls{position:fixed;right:max(clamp(16px,3vw,34px),env(safe-area-inset-right));bottom:110px;z-index:9;display:flex;gap:8px}.view-controls button{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:rgba(4,10,20,.7);backdrop-filter:blur(10px);color:#c3d6e8;cursor:pointer}.view-controls button:hover{border-color:var(--accent);color:var(--accent)}.mobile-dock-wrapper{display:none}.mobile-sector{display:none}
+#transition{display:none}.hud-body{transition:opacity .22s var(--ease),transform .26s var(--ease)}.hud-body.hud-shift-out{opacity:.2;transform:translateY(4px)}.hud-body.hud-shift-in{animation:hud-rise-in .36s var(--ease) both}@keyframes hud-rise-in{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}.toast{position:fixed;z-index:40;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;padding:10px 15px;border:1px solid var(--line);border-radius:10px;background:#071321;color:#dff8ff;font:600 10px Orbitron,sans-serif;letter-spacing:.1em;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+#debug{display:none;position:fixed;z-index:50;right:18px;top:90px;width:275px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(4,10,19,.94);backdrop-filter:blur(18px);box-shadow:0 15px 50px #000}.debug-mode #debug{display:block}.debug-head{display:flex;justify-content:space-between;font:600 10px Orbitron,sans-serif;color:var(--accent);margin-bottom:14px}.debug-row{display:grid;grid-template-columns:1fr auto;gap:5px;margin:12px 0;color:#a9bbce;font-size:12px}.debug-row input{grid-column:1/3;width:100%;accent-color:var(--accent)}.debug-row output{color:#fff;font:10px Orbitron}.debug-actions{display:flex;gap:8px}.debug-actions button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--line);background:#101d2b;color:#dcecff;font:600 9px Orbitron;cursor:pointer}
+
+/* Seven signature sequences: layered CSS effects, no extra image or 3D assets. */
+#mascot-effect{position:fixed;left:50%;top:50%;width:min(58vw,430px);height:min(58vw,430px);min-width:240px;min-height:240px;z-index:6;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.92);transition:opacity .2s,transform .28s var(--ease);color:var(--accent)}
+#mascot-effect.playing{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.fx-frame{position:absolute;inset:0;display:grid;place-items:center;filter:drop-shadow(0 0 11px rgba(var(--accent-rgb),.22))}
+.fx-ring,.fx-portal,.fx-shield,.fx-grid,.fx-beam,.fx-bar,.fx-node,.fx-symbol,.fx-pixel{position:absolute;display:block;opacity:0}
+.fx-ring{border:1px solid currentColor;border-radius:50%;inset:12%}.ring-b{inset:22%;border-style:dashed}.ring-c{inset:5%;border-color:rgba(var(--accent-rgb),.5)}
+.fx-core{position:absolute;width:14px;height:14px;border:1px solid currentColor;transform:rotate(45deg);opacity:0}
+.fx-scan{position:absolute;width:75%;height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:0}
+.fx-mark{position:absolute;width:9px;height:9px;border:1px solid currentColor;opacity:0}.mark-a{left:17%;top:30%}.mark-b{right:17%;top:30%}.mark-c{left:17%;bottom:30%}.mark-d{right:17%;bottom:30%}
+.fx-caption{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);white-space:nowrap;padding:7px 11px;border:1px solid rgba(var(--accent-rgb),.45);background:rgba(3,10,20,.88);color:#f3fbff;font:700 8px Orbitron,sans-serif;letter-spacing:.17em;text-align:center;opacity:0;box-shadow:0 0 22px rgba(var(--accent-rgb),.2)}
+.fx-subcaption{position:absolute;left:50%;bottom:-3%;transform:translateX(-50%);white-space:nowrap;color:rgba(235,247,255,.7);font:500 7px Rajdhani,sans-serif;letter-spacing:.22em;text-transform:uppercase;opacity:0}
+#mascot-effect.playing .ring-a{animation:fx-ring 2.5s .25s cubic-bezier(.12,.7,.2,1) both}#mascot-effect.playing .ring-b{animation:fx-ring 2.8s .45s cubic-bezier(.12,.7,.2,1) both}#mascot-effect.playing .ring-c{animation:fx-ring 3s .1s cubic-bezier(.12,.7,.2,1) both}
+#mascot-effect.playing .fx-core{animation:fx-core 1.2s .4s ease-out both}#mascot-effect.playing .fx-scan{animation:fx-scan 1.45s .55s ease-in-out both}#mascot-effect.playing .fx-mark{animation:fx-mark 1.3s .45s ease-out both}#mascot-effect.playing .fx-caption{animation:fx-caption 3.15s .25s ease both}#mascot-effect.playing .fx-subcaption{animation:fx-caption 2.7s .55s ease both}
+@keyframes fx-ring{0%{opacity:0;transform:scale(.32)}17%{opacity:.8}68%{opacity:.3}100%{opacity:0;transform:scale(1.24)}}
+@keyframes fx-core{0%{opacity:0;transform:rotate(45deg) scale(.2)}35%{opacity:1;transform:rotate(135deg) scale(1.7)}100%{opacity:0;transform:rotate(270deg) scale(.7)}}
+@keyframes fx-scan{0%{opacity:0;transform:rotate(-70deg) scaleX(.15)}25%{opacity:.9}75%{opacity:.55}100%{opacity:0;transform:rotate(70deg) scaleX(1.1)}}
+@keyframes fx-mark{0%{opacity:0;transform:scale(.1) rotate(0)}35%{opacity:.95;transform:scale(1.6) rotate(45deg)}100%{opacity:0;transform:scale(.65) rotate(100deg)}}
+@keyframes fx-caption{0%,100%{opacity:0;transform:translate(-50%,6px)}14%,80%{opacity:1;transform:translate(-50%,0)}}
+/* Techverse — power-down, circuit wake-up, boot scan and online confirmation. */
+#mascot-effect.fx-techverse .ring-b{border-radius:4px;transform:rotate(45deg);border-style:solid}#mascot-effect.fx-techverse .fx-scan{height:2px;box-shadow:0 0 16px currentColor}#mascot-effect.fx-techverse .fx-core{width:28px;height:28px;border-radius:3px;box-shadow:0 0 24px currentColor}
+#mascot-effect.fx-techverse .fx-grid{inset:17%;background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(var(--accent-rgb),.42) 18px,transparent 19px),repeating-linear-gradient(0deg,transparent 0 17px,rgba(var(--accent-rgb),.32) 18px,transparent 19px);mask-image:radial-gradient(circle,black,transparent 72%)}
+#mascot-effect.fx-techverse.playing .fx-grid{animation:grid-boot 2.3s .45s ease both}#mascot-effect.fx-techverse.playing .fx-core{animation:core-boot 1.4s .75s ease-out both}
+@keyframes grid-boot{0%{opacity:0;transform:scale(.55);filter:brightness(.3)}35%,70%{opacity:.75;filter:brightness(1.8)}100%{opacity:0;transform:scale(1.12)}}@keyframes core-boot{0%{opacity:0;transform:scale(.1) rotate(45deg)}20%{opacity:1}55%{opacity:1;box-shadow:0 0 32px currentColor}100%{opacity:0;transform:scale(1.6) rotate(135deg)}}
+/* Gameverse — pixel burst, level-up toast and filling XP meter. */
+#mascot-effect.fx-gameverse .ring-a{border-radius:12px;border-width:2px;inset:14%;transform:rotate(45deg)}#mascot-effect.fx-gameverse .ring-b{border-radius:0;border-style:solid;inset:26%;transform:rotate(45deg)}#mascot-effect.fx-gameverse .fx-mark{width:15px;height:3px;border:0;background:currentColor}
+#mascot-effect.fx-gameverse .fx-pixel{width:7px;height:7px;background:currentColor;box-shadow:0 0 10px currentColor}#mascot-effect.fx-gameverse.playing .fx-pixel{animation:pixel-burst 1.3s .3s cubic-bezier(.15,.7,.2,1) both}
+#mascot-effect.fx-gameverse .fx-bar{left:27%;right:27%;bottom:18%;height:4px;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 0 0,transparent 0);box-shadow:0 0 12px rgba(var(--accent-rgb),.5)}#mascot-effect.fx-gameverse .bar-two{display:none}#mascot-effect.fx-gameverse.playing .fx-bar{animation:xp-fill 1.7s .8s ease both}
+#mascot-effect.fx-gameverse .fx-caption{bottom:8%;font-size:10px;letter-spacing:.2em}#mascot-effect.fx-gameverse .fx-subcaption{bottom:2%}
+@keyframes pixel-burst{0%{opacity:0;transform:translate(0,0) scale(.2)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,35px),var(--dy,-50px)) rotate(90deg) scale(.5)}}#mascot-effect.fx-gameverse .pixel-one{--dx:-65px;--dy:-44px}#mascot-effect.fx-gameverse .pixel-two{--dx:62px;--dy:-55px}#mascot-effect.fx-gameverse .pixel-three{--dx:-52px;--dy:42px}#mascot-effect.fx-gameverse .pixel-four{--dx:55px;--dy:38px}#mascot-effect.fx-gameverse .pixel-five{--dx:0px;--dy:-75px}#mascot-effect.fx-gameverse .pixel-six{--dx:0px;--dy:65px}
+@keyframes xp-fill{0%{opacity:0;background:linear-gradient(90deg,currentColor 0 0,transparent 0)}15%{opacity:1}100%{opacity:1;background:linear-gradient(90deg,currentColor 0 100%,transparent 100%)}}
+/* Vibeverse — beat-synced bounce, radiating sound and animated equalizer. */
+#mascot-effect.fx-vibeverse .ring-a,#mascot-effect.fx-vibeverse .ring-b{border-radius:48%;border-style:solid;transform:scaleY(.58)}#mascot-effect.fx-vibeverse .fx-mark{width:4px;height:22px;border:0;background:currentColor;border-radius:3px}
+#mascot-effect.fx-vibeverse .fx-bar{width:4px;height:var(--h,28px);border-radius:4px;background:currentColor;box-shadow:0 0 13px currentColor;opacity:0}#mascot-effect.fx-vibeverse .fx-bar:not(.bar-two){left:20%;top:44%}#mascot-effect.fx-vibeverse .bar-two{left:27%;top:38%;--h:42px}#mascot-effect.fx-vibeverse .bar-three{right:27%;top:38%;--h:42px}#mascot-effect.fx-vibeverse .bar-four{right:20%;top:44%}
+#mascot-effect.fx-vibeverse.playing .fx-bar{animation:eq 1.05s .35s ease-in-out 2 alternate}#mascot-effect.fx-vibeverse.playing .fx-ring{animation:wave 2.2s .2s ease-out both}
+@keyframes eq{0%{opacity:.25;transform:scaleY(.35)}100%{opacity:.95;transform:scaleY(1.35)}}@keyframes wave{0%{opacity:0;transform:scale(.55,.3)}35%{opacity:.8}100%{opacity:0;transform:scale(1.2,.78)}}
+/* AIverse — neural nodes connect, then the central intelligence wakes. */
+#mascot-effect.fx-aiverse .ring-b{border-radius:18px;transform:rotate(45deg);border-style:solid}#mascot-effect.fx-aiverse .fx-mark,#mascot-effect.fx-aiverse .fx-node{border-radius:50%;width:10px;height:10px;background:currentColor;box-shadow:0 0 15px currentColor}
+#mascot-effect.fx-aiverse .node-one{left:25%;top:27%}#mascot-effect.fx-aiverse .node-two{right:24%;top:35%}#mascot-effect.fx-aiverse .node-three{left:30%;bottom:27%}#mascot-effect.fx-aiverse .node-four{right:28%;bottom:25%}
+#mascot-effect.fx-aiverse.playing .fx-node{animation:node-ping 1.7s .35s ease-in-out both}#mascot-effect.fx-aiverse .fx-grid{width:48%;height:48%;border:1px solid currentColor;border-radius:50%;background:repeating-conic-gradient(from 0deg,transparent 0 14deg,rgba(var(--accent-rgb),.22) 15deg 16deg);mask-image:radial-gradient(circle,transparent 0 20%,black 21% 100%)}#mascot-effect.fx-aiverse.playing .fx-grid{animation:neural-grid 2.2s .5s ease-out both}
+@keyframes node-ping{0%{opacity:0;transform:scale(.2)}25%,65%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(.5)}}@keyframes neural-grid{0%{opacity:0;transform:rotate(-40deg) scale(.4)}45%{opacity:.7}100%{opacity:0;transform:rotate(100deg) scale(1.25)}}
+/* Cyberverse — shield assembles, threat sweep, secured pulse. */
+#mascot-effect.fx-cyberverse .fx-shield{inset:10% 22%;border:2px solid currentColor;clip-path:polygon(50% 0,100% 18%,92% 72%,50% 100%,8% 72%,0 18%);background:linear-gradient(180deg,rgba(var(--accent-rgb),.13),transparent);filter:drop-shadow(0 0 14px currentColor)}#mascot-effect.fx-cyberverse.playing .fx-shield{animation:shield-form 2.8s .15s ease both}
+#mascot-effect.fx-cyberverse .fx-beam{left:17%;right:17%;height:2px;background:currentColor;box-shadow:0 0 15px currentColor}#mascot-effect.fx-cyberverse.playing .fx-beam{animation:threat-scan 1.35s .55s ease-in-out both}
+#mascot-effect.fx-cyberverse .fx-core{width:26px;height:32px;clip-path:polygon(50% 0,100% 20%,90% 75%,50% 100%,10% 75%,0 20%);background:currentColor;border:0}
+@keyframes shield-form{0%{opacity:0;transform:scale(.6);filter:brightness(2)}25%,72%{opacity:.85}100%{opacity:0;transform:scale(1.08)}}@keyframes threat-scan{0%{opacity:0;top:20%;transform:scaleX(.1)}20%,75%{opacity:1}100%{opacity:0;top:78%;transform:scaleX(1)}}
+/* Humanverse — gentle orbiting symbols and a warm connection pulse. */
+#mascot-effect.fx-humanverse .ring-a{inset:13%;border-style:double;border-width:3px}#mascot-effect.fx-humanverse .ring-b{inset:25%;border-style:solid}#mascot-effect.fx-humanverse .fx-mark{border-radius:50%;width:7px;height:7px;background:currentColor}
+#mascot-effect.fx-humanverse .fx-symbol{font:600 22px Rajdhani,sans-serif;text-shadow:0 0 14px currentColor}#mascot-effect.fx-humanverse .symbol-one{left:18%;top:28%}#mascot-effect.fx-humanverse .symbol-two{right:17%;top:30%}#mascot-effect.fx-humanverse .symbol-three{left:20%;bottom:27%}#mascot-effect.fx-humanverse .symbol-four{right:19%;bottom:26%}
+#mascot-effect.fx-humanverse.playing .fx-symbol{animation:human-symbol 2.7s .2s ease-in-out both}#mascot-effect.fx-humanverse.playing .ring-a{animation:human-heart 2.6s .35s ease-out both}
+@keyframes human-symbol{0%{opacity:0;transform:scale(.2) rotate(-35deg)}25%,65%{opacity:.95;transform:scale(1) rotate(0)}100%{opacity:0;transform:scale(.65) rotate(35deg)}}@keyframes human-heart{0%{opacity:0;transform:scale(.45)}30%{opacity:.85;transform:scale(1.08)}100%{opacity:0;transform:scale(1.2)}}
+/* Futureverse — a portal opens, temporal rings rotate, then fold inward. */
+#mascot-effect.fx-futureverse .ring-a{border-radius:48%;transform:rotate(28deg) scaleY(.55);border-width:2px}#mascot-effect.fx-futureverse .ring-b{transform:rotate(-32deg) scaleY(.68);border-style:solid}#mascot-effect.fx-futureverse .ring-c{border-radius:10px;transform:rotate(45deg)}
+#mascot-effect.fx-futureverse .fx-portal{width:54%;height:74%;border:2px solid currentColor;border-radius:50%;box-shadow:0 0 22px rgba(var(--accent-rgb),.4),inset 0 0 24px rgba(var(--accent-rgb),.16);transform:perspective(300px) rotateY(55deg) scale(.35)}#mascot-effect.fx-futureverse.playing .fx-portal{animation:portal-open 3s .15s cubic-bezier(.15,.75,.2,1) both}
+@keyframes portal-open{0%{opacity:0;transform:perspective(300px) rotateY(75deg) scale(.25)}30%,66%{opacity:.9;transform:perspective(300px) rotateY(0) scale(1)}100%{opacity:0;transform:perspective(300px) rotateY(-75deg) scale(.18)}}
+@media(max-width:760px){#mascot-effect{width:min(70vw,340px);height:min(70vw,340px);min-width:220px;min-height:220px}.fx-caption{font-size:7px;letter-spacing:.12em}}
+@media(prefers-reduced-motion:reduce){#mascot-effect.playing *{animation-duration:.01ms!important;animation-delay:0ms!important}}
+
+@keyframes pulse{50%{opacity:.4;box-shadow:0 0 4px var(--accent)}}
+@media(max-width:1080px) and (min-width:761px){
+.hud{width:min(295px,35vw);top:clamp(138px,20vh,180px);max-height:calc(100dvh - clamp(138px,20vh,180px) - 118px);padding:14px 16px}
+.hud h2{font-size:clamp(19px,2.4vw,24px);margin:10px 0 6px}
+.hud p{font-size:13.5px}
+.bottom{width:min(680px,calc(100vw - 32px))}
+}
+@media(max-height:700px) and (min-width:761px){
+header{padding:14px clamp(18px,3.5vw,42px) 0}
+.hud{top:128px;max-height:calc(100dvh - 238px);padding:12px 15px}
+.hud h2{margin:8px 0 5px;font-size:21px}
+.event-head{margin:10px 0 6px}
+.hud-actions{margin-top:10px}
+.bottom{bottom:12px;gap:6px}
+.view-controls{bottom:92px}
+}
+@media(max-width:760px){
+header{padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}.brand h1{font-size:clamp(17px,5.2vw,21px);letter-spacing:.06em}.tagline{font-size:clamp(8px,2.4vw,9.5px);letter-spacing:.14em}.top-status{display:none}
+.view-controls{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));bottom:auto;z-index:15;display:flex;gap:6px}
+.view-controls button{width:36px;height:36px;border-radius:9px;font-size:13px;background:rgba(4,10,20,.75);backdrop-filter:blur(12px)}
+.hud{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px);left:max(10px,env(safe-area-inset-left));right:auto;width:min(340px,calc(100vw - 22px));max-width:calc(100vw - 22px);max-height:min(420px,calc(100dvh - clamp(130px,20vh,175px) - max(12px,env(safe-area-inset-bottom))));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 12px;border-radius:14px;box-shadow:0 14px 45px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.05);z-index:12}
+.hud:before{left:14px;width:40px}
+.hud-top{padding-bottom:8px;gap:8px}
+.hud-top-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0;flex:1}
+.hud-label{font-size:clamp(7.5px,2.2vw,8.5px);letter-spacing:clamp(0.08em,1.2vw,0.14em);white-space:nowrap;line-height:1.2}
+.sector-code{font-size:clamp(7.5px,2.2vw,8.5px);letter-spacing:clamp(0.06em,0.9vw,0.1em);padding:2px 6px;border-radius:4px;white-space:nowrap;line-height:1.2;gap:4px}
+.sector-code:before{width:3.5px;height:3.5px}
+.hud-toggle{width:34px;height:34px;min-width:34px;min-height:34px;font-size:14px}
+.hud.minimized{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px);left:max(10px,env(safe-area-inset-left));width:auto!important;max-width:calc(100vw - 24px);padding:6px 12px!important;border-radius:999px!important;max-height:none!important;overflow:visible!important}
+.hud.minimized .sector-code{font-size:8.5px;letter-spacing:.08em}
+.hud.minimized .hud-toggle{width:26px;height:26px;min-width:26px;min-height:26px;font-size:12px}
+.hud h2{font-size:clamp(17px,4.8vw,21px);margin:8px 0 4px;line-height:1.15;letter-spacing:.03em}
+.hud p{font-size:clamp(12px,3.2vw,13.5px);line-height:1.35;color:#c2d0df;margin:0;max-height:none;overflow:visible;display:block}
+.event-head{margin:9px 0 5px}
+.event-head span:first-child{font-size:clamp(7.5px,2.1vw,8.5px);letter-spacing:.12em}
+.event-count{font-size:clamp(7.5px,2.1vw,8.5px)}
+.events{display:grid;gap:6px;max-height:115px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.45) transparent}
+.event{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.075);font-size:clamp(11px,2.9vw,12.5px);line-height:1.25}
+.event span{flex:1;min-width:0;word-break:break-word}
+.event small{flex-shrink:0;white-space:nowrap;color:var(--accent);font:600 clamp(7px,1.8vw,8px) Orbitron,sans-serif;letter-spacing:.06em;background:rgba(var(--accent-rgb),.08);padding:2px 5px;border-radius:4px}
+.hud-actions{display:flex;gap:8px;margin-top:10px}
+.primary{flex:1;min-height:38px;padding:0 12px;border-radius:9px;font:800 clamp(8px,2.2vw,9.5px) Orbitron,sans-serif;letter-spacing:.1em;box-shadow:0 0 16px rgba(var(--accent-rgb),.2);display:flex;align-items:center;justify-content:center;gap:5px}
+.icon-btn{width:38px;height:38px;min-height:38px;border-radius:9px;font-size:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.bottom{display:none!important}
+.mobile-dock-wrapper{display:flex;flex-direction:column;align-items:center;position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:25;pointer-events:none;width:calc(100vw - max(16px,env(safe-area-inset-left) + env(safe-area-inset-right)));max-width:480px}
+.mobile-dock{pointer-events:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;width:100%;gap:2px;padding:5px 6px;border-radius:999px;background:rgba(4,10,20,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(176,220,255,.18);box-shadow:0 16px 40px rgba(0,0,0,.6),0 0 16px rgba(var(--accent-rgb),.12),inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .3s,box-shadow .3s}
+.dock-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;height:46px;border:0;background:transparent;color:#8fa5bb;border-radius:999px;cursor:pointer;padding:2px 2px 3px;gap:2px;transition:color .2s,background .2s,transform .15s;-webkit-tap-highlight-color:transparent}
+.dock-item:hover{color:#f4f8ff;background:rgba(255,255,255,.06)}
+.dock-item:active{transform:scale(.94)}
+.dock-item[aria-pressed=true]{color:var(--accent);background:rgba(var(--accent-rgb),.14);box-shadow:0 0 14px rgba(var(--accent-rgb),.22)}
+.dock-item .nav-icon-wrap{display:flex;align-items:center;justify-content:center;width:auto;height:auto;background:transparent;border:0;color:inherit;flex-shrink:0}
+.dock-label{font:600 clamp(6.5px,1.85vw,7.5px) Orbitron,sans-serif;letter-spacing:.03em;text-transform:uppercase;line-height:1;white-space:nowrap;transition:color .2s}
+.dock-dot{width:3.5px;height:3.5px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);opacity:0;transform:scale(.4);transition:opacity .2s,transform .2s;margin-top:1px}
+.dock-item[aria-pressed=true] .dock-dot{opacity:1;transform:scale(1)}
+}
+@media(max-width:360px){
+.hud{width:calc(100vw - 16px);left:8px;padding:10px 11px 10px}
+.hud-top-meta{gap:3px 6px}
+.hud-label,.sector-code{font-size:7.5px}
+.hud h2{font-size:16px}
+.hud p{font-size:11.5px}
+.hud.minimized{left:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 70px)}
+.mobile-dock-wrapper{width:calc(100vw - 12px)}
+.mobile-dock{padding:4px 4px;gap:1px}
+.dock-item{height:44px;padding:2px 1px}
+.dock-item svg{width:15px;height:15px}
+.dock-label{font-size:6px;letter-spacing:.01em}
+}
+@media(max-height:500px) and (orientation:landscape){
+header{padding:8px max(14px,env(safe-area-inset-left))}.brand h1{font-size:16px}.tagline{display:none}
+.view-controls{top:8px;right:max(12px,env(safe-area-inset-right))}
+.view-controls button{width:30px;height:30px;font-size:11px}
+.hud{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));width:min(300px,44vw);max-width:46vw;max-height:calc(100dvh - max(16px,env(safe-area-inset-top) + env(safe-area-inset-bottom)));padding:10px 12px}
+.hud.minimized{top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left))}
+.bottom{display:none!important}
+.mobile-dock-wrapper{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;bottom:max(6px,env(safe-area-inset-bottom));width:min(450px,52vw)}
+.mobile-dock{padding:3px 5px;gap:2px}
+.dock-item{height:34px;padding:2px 2px;gap:1px}
+.dock-item svg{width:14px;height:14px}
+.dock-dot{display:none}
+.dock-label{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="world" aria-label="Interactive panoramic universe environment"></div><div class="ambient"></div><div class="grain"></div><div id="transition" aria-hidden="true"></div><div class="toast" id="toast" role="status"></div><div id="mascot-effect" aria-hidden="true"><div class="fx-frame"><i class="fx-ring ring-a"></i><i class="fx-ring ring-b"></i><i class="fx-ring ring-c"></i><i class="fx-scan"></i><i class="fx-core"></i><i class="fx-mark mark-a"></i><i class="fx-mark mark-b"></i><i class="fx-mark mark-c"></i><i class="fx-mark mark-d"></i><i class="fx-portal"></i><i class="fx-shield"></i><i class="fx-grid"></i><i class="fx-beam"></i><i class="fx-bar"></i><i class="fx-bar bar-two"></i><i class="fx-bar bar-three"></i><i class="fx-bar bar-four"></i><i class="fx-node node-one"></i><i class="fx-node node-two"></i><i class="fx-node node-three"></i><i class="fx-node node-four"></i><i class="fx-symbol symbol-one">✳</i><i class="fx-symbol symbol-two">◇</i><i class="fx-symbol symbol-three">+</i><i class="fx-symbol symbol-four">∞</i><i class="fx-pixel pixel-one"></i><i class="fx-pixel pixel-two"></i><i class="fx-pixel pixel-three"></i><i class="fx-pixel pixel-four"></i><i class="fx-pixel pixel-five"></i><i class="fx-pixel pixel-six"></i><span class="fx-caption"></span><span class="fx-subcaption"></span></div></div>
+<header><div class="brand"><button class="return-nexus-btn" id="return-nexus-btn" type="button" title="Return to Multiverse"><span aria-hidden="true">←</span><span>RETURN TO MULTIVERSE</span></button><div class="eyebrow"><i class="pulse"></i> QUANTUM NODE // 404</div><h1>MULTIVERSE <span id="brand-accent">404</span></h1><div class="tagline">What if reality was never real?</div></div><div class="top-status"><b>PORTAL CONNECTION</b><span>● &nbsp; SYNCHRONIZED</span></div></header>
+<aside class="hud" id="hud" aria-expanded="true"><div class="hud-top"><div class="hud-top-meta"><span class="hud-label">UNIVERSE PROFILE</span><span class="sector-code" id="sector-code">SECTOR 01 / 07</span></div><button class="hud-toggle" id="hud-toggle" type="button" aria-label="Minimise panel" title="Minimise panel"><span class="hud-toggle-icon">−</span></button></div><div class="hud-body" id="hud-body"><h2 id="universe-title">TECHVERSE</h2><p id="universe-desc">The Universe of Innovation. Explore coding, development and digital problem-solving.</p><div class="event-head"><span>AVAILABLE EVENTS</span><span class="event-count" id="event-count">02 EVENTS</span></div><div class="events" id="events"></div><div class="hud-actions"><button class="primary" id="enter-btn">Event Registration <span aria-hidden="true">↗</span></button><button class="icon-btn" id="reset-view" aria-label="Reset panoramic view" title="Reset view">⟳</button></div></div></aside>
+<div class="view-controls"><button id="look-left" aria-label="Look left" title="Look left">←</button><button id="look-center" aria-label="Reset view" title="Center view">◎</button><button id="look-right" aria-label="Look right" title="Look right">→</button></div>
+<div class="bottom"><div class="drag-hint"><i></i><span>DRAG TO EXPLORE &nbsp;·&nbsp; SELECT A UNIVERSE TO SWITCH REALITIES</span></div><nav id="universe-nav" aria-label="Choose a universe"></nav></div>
+<div class="mobile-dock-wrapper" id="mobile-dock-wrapper" aria-label="Mobile universe navigation">
+<nav class="mobile-dock" id="mobile-dock" aria-label="Universe quick navigation">
+<button class="mobile-nav-item dock-item" data-target="techverse" type="button" aria-pressed="true" aria-label="Techverse (Sector 01)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></span><span class="dock-label">Tech</span><span class="dock-dot"></span></button>
+<button class="mobile-nav-item dock-item" data-target="gameverse" type="button" aria-pressed="false" aria-label="Gameverse (Sector 02)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line><line x1="15" y1="13" x2="15.01" y2="13"></line><line x1="18" y1="11" x2="18.01" y2="11"></line><rect x="2" y="6" width="20" height="12" rx="2"></rect></svg></span><span class="dock-label">Game</span><span class="dock-dot"></span></button>
+<button class="mobile-nav-item dock-item" data-target="vibeverse" type="button" aria-pressed="false" aria-label="Vibeverse (Sector 03)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></span><span class="dock-label">Vibe</span><span class="dock-dot"></span></button>
+<button class="mobile-nav-item dock-item" data-target="aiverse" type="button" aria-pressed="false" aria-label="AIverse (Sector 04)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span><span class="dock-label">AI</span><span class="dock-dot"></span></button>
+<button class="mobile-nav-item dock-item" data-target="cyberverse" type="button" aria-pressed="false" aria-label="Cyberverse (Sector 05)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span><span class="dock-label">Cyber</span><span class="dock-dot"></span></button>
+<button class="mobile-nav-item dock-item" data-target="humanverse" type="button" aria-pressed="false" aria-label="Humanverse (Sector 06)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></span><span class="dock-label">Human</span><span class="dock-dot"></span></button>
+<button class="mobile-nav-item dock-item" data-target="futureverse" type="button" aria-pressed="false" aria-label="Futureverse (Sector 07)"><span class="nav-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg></span><span class="dock-label">Future</span><span class="dock-dot"></span></button>
+</nav></div>
+<section id="debug" aria-label="Developer calibration panel"><div class="debug-head"><span>STAGE CALIBRATOR</span><button id="debug-close" aria-label="Close calibration">✕</button></div><div id="debug-controls"></div><div class="debug-actions"><button id="copy-config">COPY CONFIG</button><button id="reset-config">RESET</button></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{'use strict';
+const DATA={
+ techverse:{title:'TECHVERSE',short:'TECH',color:'#42d9ff',rgb:'66,217,255',bg:'techverse-bg.webp',mascot:'tech.webp',video:'techverse.mp4',keyColor:[0.467,0.992,0.604],desc:'The Universe of Innovation. Explore coding, development and digital problem-solving.',events:['Quantum Network Matrix','Runtime Code Speedrun'],floorY:-12,stageZ:-22,mascotW:8.8,mascotH:15.6},
+ gameverse:{title:'GAMEVERSE',short:'GAME',color:'#c084fc',rgb:'192,132,252',bg:'gameverse-bg.webp',mascot:'game.webp',video:'gameverse.mp4',keyColor:[0.467,0.992,0.604],desc:'The Universe of Play. Enter virtual worlds, test your strategy and compete through interactive challenges.',events:['Grid Arena Tournament','HUD Mechanics Prototyping'],floorY:-11.5,stageZ:-23.5,mascotW:9.6,mascotH:16.4},
+ vibeverse:{title:'VIBEVERSE',short:'VIBE',color:'#f472b6',rgb:'244,114,182',bg:'vibeverse-bg.webp',mascot:'vibe.webp',video:'vibeverse.mp4',keyColor:[0.149,0.690,0.275],desc:'The Universe of Expression. Celebrate music, dance, performance and creative energy.',events:['Spectral Soundwave DJ Set','Audio Waveform Synthesis'],floorY:-12.4,stageZ:-21.5,mascotW:9.8,mascotH:16.6},
+ aiverse:{title:'AIVERSE',short:'AI',color:'#a5a6ff',rgb:'165,166,255',bg:'aiverse-bg.webp',mascot:'ai.webp',video:'aiverse.mp4',keyColor:[0.075,0.635,0.188],desc:'The Universe of Artificial Intelligence. Explore human–AI collaboration, generative tools and intelligent systems.',events:['Neural Logic Masterclass','Generative Models Hackathon'],floorY:-10.6,stageZ:-22,mascotW:8.5,mascotH:15.8},
+ cyberverse:{title:'CYBERVERSE',short:'CYBER',color:'#fb923c',rgb:'251,146,60',bg:'cyberverse-bg.webp',mascot:'cyber.webp',video:'cyberverse.mp4',keyColor:[0.063,0.718,0.204],desc:'The Universe of Digital Survival. Protect identities, understand privacy and navigate connected worlds safely.',events:['Zero Trust Protocol Breach','Encrypted Network Sprint'],floorY:-11.2,stageZ:-22.5,mascotW:9,mascotH:16},
+ humanverse:{title:'HUMANVERSE',short:'HUMAN',color:'#7dd3c7',rgb:'125,211,199',bg:'humanverse-bg.webp',mascot:'human.webp',customUlt:'humanverse',desc:'The Universe of Human Identity. Celebrate originality, emotion, creativity and independent thinking.',events:['Creative Identity Lab','Human Ingenuity Challenge'],floorY:-15,stageZ:-22,mascotW:11.6,mascotH:20.2},
+ futureverse:{title:'FUTUREVERSE',short:'FUTURE',color:'#fbbf64',rgb:'251,191,100',bg:'futureverse-bg.webp',mascot:'future.webp',customUlt:'futureverse',desc:'The Universe of Possibilities. Imagine tomorrow through future scenarios, simulations and bold ideas.',events:['Deep Space Propulsion','Habitat Genesis Workshop'],floorY:-15,stageZ:-23,mascotW:10.6,mascotH:18}
+};
+const order=['techverse','gameverse','vibeverse','aiverse','cyberverse','humanverse','futureverse'];const _urlUni=(new URLSearchParams(location.search).get('universe')||'').toLowerCase();let active=order.includes(_urlUni)?_urlUni:'techverse',parentPaused=false,busy=false,drag=false,lastX=0,lastY=0,yaw=0,targetYaw=0,pitch=0,targetPitch=0,frame=0,lastRender=0,raf=0,activeTexture=null,activeMascot=null,debug=new URLSearchParams(location.search).has('debug');if(debug)document.body.classList.add('debug-mode');
+const $=id=>document.getElementById(id),world=$('world'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,coarse=matchMedia('(pointer: coarse)').matches;
+let renderer,scene,camera,rig,bgMesh,mascotMesh,mascotMaterial,bgMaterial,clock;let raycaster,ndc,pressX=0,pressY=0,pressAt=0,lastMascotClick=0,clickStarted=0,clicking=false,clickType="",effectTimer=0;
+let videoState='idle',currentVideo=null,chromaMaterial=null,crossfadeStart=0,rvfcHandle=null,fallbackTimer=null,videoCleanupFn=null;
+let hudMinimized=false;
+let isTouchDrag=false,touchVelocityX=0,lastMoveTime=0;
+const CROSSFADE_DURATION=200;
+const videoElements={},videoTextures={},textureCache={};
+let bgTransitionMat=null,mascotOutMesh=null,mascotOutMat=null,mascotInMat=null;
+const portalMorph={active:false,startTime:0,duration:820,fromId:'techverse',toId:'techverse',uiUpdated:false,fromYaw:0,fromPitch:0};
+let ultGroup=null,ultHaloMesh=null,ultHaloMat=null,ultRings=[],ultBackPts=null,ultFrontPts=null,ultPartMatBack=null,ultPartMatFront=null,mascotUltMat=null;
+const ultFX={active:false,type:'',startTime:0,duration:3600};
+function initMascotUltFX(){
+  ultGroup=new THREE.Group();
+  ultGroup.visible=false;
+  rig.add(ultGroup);
+
+  // 1. Volumetric Backlight Aura Halo (behind mascot, renderOrder 1)
+  const haloGeo=new THREE.PlaneGeometry(1,1);
+  ultHaloMat=new THREE.ShaderMaterial({
+    uniforms:{uTime:{value:0},uProg:{value:0},uMode:{value:0},uPrimary:{value:new THREE.Color('#7dd3c7')},uSecondary:{value:new THREE.Color('#38bdf8')}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform float uTime;uniform float uProg;uniform float uMode;uniform vec3 uPrimary;uniform vec3 uSecondary;varying vec2 vUv;
+void main(){
+  vec2 p=vUv*2.0-1.0;
+  float r=length(p);
+  if(r>1.0)discard;
+  float env=sin(clamp(uProg,0.0,1.0)*3.14159265);
+  float ang=atan(p.y,p.x);
+  float softCore=exp(-r*r*4.2);
+  float outerMist=exp(-r*r*1.65)*0.45;
+  float rays=0.0;
+  if(uMode>0.5){
+    // Futureverse: crisp subtle golden-cyan temporal light shafts
+    rays=(0.5+0.5*sin(ang*12.0-uTime*1.8))*0.28+(0.5+0.5*cos(ang*6.0+uTime*1.1))*0.22;
+    rays*=smoothstep(0.08,0.45,r)*(1.0-smoothstep(0.45,1.0,r));
+  }else{
+    // Humanverse: rhythmic neural-heart harmonic glow waves
+    float beat=0.72+0.28*sin(uProg*18.8495);
+    softCore*=beat;
+    rays=(0.5+0.5*sin(ang*8.0+uTime*1.2))*0.14*smoothstep(0.12,0.5,r)*(1.0-smoothstep(0.5,1.0,r));
+  }
+  vec3 col=mix(uSecondary,uPrimary,smoothstep(0.85,0.12,r))+vec3(1.0)*softCore*0.32;
+  float a=clamp((softCore*0.62+outerMist*0.42+rays)*env*(1.0-smoothstep(0.72,1.0,r)),0.0,0.78);
+  gl_FragColor=vec4(col,a);
+}`,
+    transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide
+  });
+  ultHaloMesh=new THREE.Mesh(haloGeo,ultHaloMat);
+  ultHaloMesh.renderOrder=1;
+  ultGroup.add(ultHaloMesh);
+
+  // 2. Three Precision 3D Holographic Rings (Chrono-Gyroscope for Futureverse / Heartbeat Shockwaves for Humanverse)
+  const ringGeo=new THREE.PlaneGeometry(1,1);
+  const ringFrag=`uniform float uTime;uniform float uProg;uniform float uMode;uniform float uIndex;uniform vec3 uPrimary;uniform vec3 uSecondary;varying vec2 vUv;
+void main(){
+  vec2 p=vUv*2.0-1.0;
+  float r=length(p);
+  if(r>1.0)discard;
+  float ang=atan(p.y,p.x);
+  float env=sin(clamp(uProg,0.0,1.0)*3.14159265);
+  vec3 col=mix(uPrimary,uSecondary,0.35);
+  float a=0.0;
+  if(uMode>0.5){
+    // Futureverse: precision astrolabe / chrono-gyroscope dial rings
+    float targetR=0.78-uIndex*0.04;
+    float d=r-targetR;
+    float mainLine=exp(-(d*d)/0.00028);
+    float dIn=r-(targetR-0.065);
+    float innerLine=exp(-(dIn*dIn)/0.00014)*0.65;
+    // Fine precision radial degree ticks
+    float tickFreq=uIndex<0.5?72.0:uIndex<1.5?48.0:36.0;
+    float tick=smoothstep(0.62,0.92,cos(ang*tickFreq+uTime*(uIndex-1.0)*1.2));
+    float dTick=r-(targetR-0.032);
+    float tickBand=exp(-(dTick*dTick)/0.00065)*tick*0.72;
+    // Segmented luminous orbital arc
+    float arcSeg=smoothstep(0.15,0.45,sin(ang*3.0+uTime*(1.6-uIndex*0.7)+uIndex*2.1));
+    float arcGlow=exp(-(d*d)/0.0014)*arcSeg*0.85;
+    float shape=mainLine*0.75+innerLine+tickBand+arcGlow;
+    col=mix(uPrimary,uSecondary,arcSeg*0.65)+vec3(1.0)*mainLine*0.38;
+    a=clamp(shape*env*0.85,0.0,0.92);
+  }else{
+    // Humanverse: 3 staggered crisp biometric heartbeat shockwave rings radiating from chest core
+    float delay=uIndex*0.20;
+    float localP=clamp((uProg-delay)/0.56,0.0,1.0);
+    if(localP<=0.0||localP>=1.0)discard;
+    float waveEase=1.0-pow(1.0-localP,2.4);
+    float radius=0.06+waveEase*0.86;
+    float d=abs(r-radius);
+    float crest=exp(-(d*d)/0.00055);
+    float trail=exp(-pow(max(0.0,radius-r),2.0)/0.0045)*step(r,radius)*0.45;
+    float harmonic=0.82+0.18*sin(ang*12.0+uTime*3.5-uIndex*1.4);
+    float fade=sin(localP*3.14159265)*(1.0-localP*0.35);
+    col=mix(uPrimary,uSecondary,localP*0.55)+vec3(1.0)*crest*0.45;
+    a=clamp((crest*0.95+trail)*harmonic*fade*0.82,0.0,0.88);
+  }
+  if(a<0.004)discard;
+  gl_FragColor=vec4(col,a);
+}`;
+  ultRings=[];
+  for(let i=0;i<3;i++){
+    const mat=new THREE.ShaderMaterial({
+      uniforms:{uTime:{value:0},uProg:{value:0},uMode:{value:0},uIndex:{value:i},uPrimary:{value:new THREE.Color('#7dd3c7')},uSecondary:{value:new THREE.Color('#38bdf8')}},
+      vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+      fragmentShader:ringFrag,
+      transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide
+    });
+    const mesh=new THREE.Mesh(ringGeo,mat);
+    mesh.renderOrder=1;
+    ultGroup.add(mesh);
+    ultRings.push({mesh,mat});
+  }
+
+  // 3. 3D Orbital Bokeh Sparks (split rear renderOrder=1 & front renderOrder=3 so depth wraps naturally around mascot)
+  const makeParticles=(count,isFront)=>{
+    const pos=new Float32Array(count*3),seed=new Float32Array(count*3),size=new Float32Array(count);
+    for(let i=0;i<count;i++){
+      const ang=(i/count)*Math.PI*2+Math.random()*0.6;
+      const rad=2.4+Math.random()*6.8;
+      pos[i*3]=Math.cos(ang)*rad;
+      pos[i*3+1]=(Math.random()-0.5)*15.0;
+      pos[i*3+2]=Math.sin(ang)*rad;
+      seed[i*3]=ang;
+      seed[i*3+1]=rad;
+      seed[i*3+2]=0.4+Math.random()*0.9;
+      size[i]=1.8+Math.pow(Math.random(),1.8)*4.8;
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    geo.setAttribute('aSeed',new THREE.BufferAttribute(seed,3));
+    geo.setAttribute('aSize',new THREE.BufferAttribute(size,1));
+    const mat=new THREE.ShaderMaterial({
+      uniforms:{uTime:{value:0},uProg:{value:0},uMode:{value:0},uIsFront:{value:isFront?1.0:0.0},uPrimary:{value:new THREE.Color('#7dd3c7')},uSecondary:{value:new THREE.Color('#38bdf8')}},
+      vertexShader:`attribute vec3 aSeed;attribute float aSize;uniform float uTime;uniform float uProg;uniform float uMode;uniform float uIsFront;varying float vAlpha;varying float vMix;
+void main(){
+  float baseAng=aSeed.x;
+  float baseRad=aSeed.y;
+  float spd=aSeed.z;
+  float env=sin(clamp(uProg,0.0,1.0)*3.14159265);
+  vec3 p=position;
+  if(uMode>0.5){
+    // Futureverse: brisk double-helix ascending golden/cyan quantum embers
+    float ang=baseAng+uTime*1.35*spd;
+    float rad=baseRad*(0.72+0.34*sin(uProg*3.14159+baseAng));
+    p.x=cos(ang)*rad;
+    p.z=sin(ang)*rad*0.75;
+    p.y=mod(position.y+uTime*4.2*spd+8.5,17.0)-8.5;
+  }else{
+    // Humanverse: serene radial neural-empathy bokeh sparks drifting outward & upward from chest
+    float ang=baseAng+uTime*0.42*spd;
+    float rad=baseRad*(0.55+uProg*0.78);
+    p.x=cos(ang)*rad;
+    p.z=sin(ang)*rad*0.65;
+    p.y=mod(position.y+uTime*1.9*spd+8.0,16.0)-8.0;
+  }
+  float sideMask=uIsFront>0.5?smoothstep(-0.2,0.5,p.z):smoothstep(0.2,-0.5,p.z);
+  float yFade=1.0-smoothstep(5.5,8.6,abs(p.y));
+  vAlpha=env*sideMask*yFade;
+  vMix=fract(aSeed.x*1.73+aSeed.z);
+  vec4 mv=modelViewMatrix*vec4(p,1.0);
+  gl_PointSize=clamp(aSize*(28.0/max(6.0,-mv.z)),2.0,16.0);
+  gl_Position=projectionMatrix*mv;
+}`,
+      fragmentShader:`uniform vec3 uPrimary;uniform vec3 uSecondary;varying float vAlpha;varying float vMix;
+void main(){
+  vec2 uv=gl_PointCoord*2.0-1.0;
+  float r2=dot(uv,uv);
+  if(r2>1.0)discard;
+  float core=exp(-r2*14.0);
+  float halo=exp(-r2*3.8)*0.42;
+  float edge=1.0-smoothstep(0.65,1.0,r2);
+  vec3 col=mix(uPrimary,uSecondary,vMix)+vec3(1.0)*core*0.65;
+  float a=clamp((core+halo)*edge*vAlpha*0.85,0.0,0.92);
+  if(a<0.005)discard;
+  gl_FragColor=vec4(col,a);
+}`,
+      transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending
+    });
+    const pts=new THREE.Points(geo,mat);
+    pts.renderOrder=isFront?3:1;
+    pts.frustumCulled=false;
+    ultGroup.add(pts);
+    return {pts,mat};
+  };
+  const backP=makeParticles(130,false),frontP=makeParticles(85,true);
+  ultBackPts=backP.pts;ultPartMatBack=backP.mat;
+  ultFrontPts=frontP.pts;ultPartMatFront=frontP.mat;
+
+  // 4. Mascot Silhouette Rim-Light & Energy-Sweep ShaderMaterial
+  mascotUltMat=new THREE.ShaderMaterial({
+    uniforms:{uMap:{value:null},uProg:{value:0},uMode:{value:0},uPrimary:{value:new THREE.Color('#7dd3c7')},uSecondary:{value:new THREE.Color('#38bdf8')}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform sampler2D uMap;uniform float uProg;uniform float uMode;uniform vec3 uPrimary;uniform vec3 uSecondary;varying vec2 vUv;
+void main(){
+  vec4 tex=texture2D(uMap,vUv);
+  if(tex.a<0.025)discard;
+  float env=sin(clamp(uProg,0.0,1.0)*3.14159265);
+  // Real-time alpha-gradient edge detection for authentic 3D silhouette rim lighting
+  vec2 stepUv=vec2(0.011,0.0065);
+  float aMin=min(min(texture2D(uMap,vUv+vec2(stepUv.x,0.0)).a,texture2D(uMap,vUv-vec2(stepUv.x,0.0)).a),min(texture2D(uMap,vUv+vec2(0.0,stepUv.y)).a,texture2D(uMap,vUv-vec2(0.0,stepUv.y)).a));
+  float rim=clamp((tex.a-aMin)*1.8,0.0,1.0)*env;
+  float sweep=0.0;
+  vec3 tint=uPrimary;
+  if(uMode>0.5){
+    // Futureverse: twin vertical power surges sweeping up the golden armor
+    float ds=vUv.y-fract(uProg*1.85);
+    float s1=exp(-(ds*ds)/0.0085)*smoothstep(0.0,0.12,uProg)*(1.0-smoothstep(0.85,1.0,uProg));
+    sweep=s1*0.58;
+    tint=mix(uPrimary,uSecondary,vUv.y);
+  }else{
+    // Humanverse: radial pulse expanding cleanly from chest core (0.5, 0.65)
+    float dChest=length((vUv-vec2(0.5,0.65))*vec2(1.0,1.65));
+    float dw=dChest-fract(uProg*2.1)*1.15;
+    float wave1=exp(-(dw*dw)/0.0065);
+    float coreGlow=exp(-dChest*dChest*22.0)*(0.65+0.35*sin(uProg*18.85));
+    sweep=(wave1*0.42+coreGlow*0.55)*env;
+    tint=mix(uPrimary,uSecondary,clamp(dChest*1.4,0.0,1.0));
+  }
+  vec3 col=tex.rgb+tint*(rim*0.72+sweep*0.52)+vec3(1.0)*rim*0.18;
+  gl_FragColor=vec4(col,tex.a);
+}`,
+    transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide
+  });
+}
+function startMascotUltFX(id){
+  if(!ultGroup||!DATA[id])return;
+  const isFuture=id==='futureverse';
+  ultFX.active=true;
+  ultFX.type=id;
+  ultFX.startTime=performance.now();
+  ultFX.duration=3600;
+  const pCol=isFuture?'#fbbf64':'#7dd3c7';
+  const sCol=isFuture?'#38e8ff':'#38bdf8';
+  const mode=isFuture?1.0:0.0;
+  ultHaloMat.uniforms.uMode.value=mode;
+  ultHaloMat.uniforms.uPrimary.value.set(pCol);
+  ultHaloMat.uniforms.uSecondary.value.set(sCol);
+  ultRings.forEach(r=>{
+    r.mat.uniforms.uMode.value=mode;
+    r.mat.uniforms.uPrimary.value.set(pCol);
+    r.mat.uniforms.uSecondary.value.set(sCol);
+  });
+  ultPartMatBack.uniforms.uMode.value=mode;
+  ultPartMatBack.uniforms.uPrimary.value.set(pCol);
+  ultPartMatBack.uniforms.uSecondary.value.set(sCol);
+  ultPartMatFront.uniforms.uMode.value=mode;
+  ultPartMatFront.uniforms.uPrimary.value.set(pCol);
+  ultPartMatFront.uniforms.uSecondary.value.set(sCol);
+  mascotUltMat.uniforms.uMap.value=activeMascot;
+  mascotUltMat.uniforms.uMode.value=mode;
+  mascotUltMat.uniforms.uPrimary.value.set(pCol);
+  mascotUltMat.uniforms.uSecondary.value.set(sCol);
+  mascotUltMat.uniforms.uProg.value=0;
+  mascotMesh.material=mascotUltMat;
+  ultGroup.visible=true;
+  requestRender();
+}
+function stopMascotUltFX(){
+  if(!ultFX.active)return;
+  ultFX.active=false;
+  ultFX.type='';
+  if(ultGroup)ultGroup.visible=false;
+  if(mascotMesh&&mascotMaterial&&!portalMorph.active&&videoState==='idle'){
+    mascotMesh.material=mascotMaterial;
+  }
+  if(camera&&!portalMorph.active){
+    camera.fov=getBaseFov();
+    camera.updateProjectionMatrix();
+  }
+}
+function initPortalShaders(){
+  bgTransitionMat=new THREE.ShaderMaterial({
+    uniforms:{
+      uTexFrom:{value:null},
+      uTexTo:{value:null},
+      uProgress:{value:0},
+      uAspect:{value:innerWidth/Math.max(1,innerHeight)},
+      uAccent:{value:new THREE.Color('#42d9ff')}
+    },
+    vertexShader:`varying vec2 vUv;varying vec4 vClip;void main(){vUv=uv;vClip=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position=vClip;}`,
+    fragmentShader:`uniform sampler2D uTexFrom;uniform sampler2D uTexTo;uniform float uProgress;uniform float uAspect;uniform vec3 uAccent;varying vec2 vUv;varying vec4 vClip;
+void main(){
+  vec2 ndc=vClip.xy/max(0.0001,vClip.w);
+  vec2 p=vec2(ndc.x*uAspect,ndc.y);
+  float dist=length(p);
+  float ang=atan(p.y,p.x);
+  float env=sin(clamp(uProgress,0.0,1.0)*3.14159265);
+  float ripple=(sin(ang*6.0+uProgress*4.8)*0.030+sin(ang*11.0-uProgress*6.2)*0.015+cos(ang*3.0+uProgress*2.5)*0.022)*env;
+  float maxR=length(vec2(uAspect,1.0))+0.14;
+  float front=mix(-0.08,maxR+0.08,uProgress)+ripple;
+  float d=dist-front;
+  float lensBand=exp(-(d*d)/0.0095)*env;
+  vec2 dir=normalize(p+vec2(0.0001));
+  vec2 bend=dir*lensBand*0.026;
+  vec2 fromUv=clamp(vUv-bend*0.7,vec2(0.001),vec2(0.999));
+  vec2 toUv=clamp(vUv+bend*0.85,vec2(0.001),vec2(0.999));
+  vec3 fromCol=texture2D(uTexFrom,fromUv).rgb;
+  float ca=lensBand*0.0075;
+  vec3 toCol=vec3(
+    texture2D(uTexTo,clamp(toUv+dir*ca,vec2(0.001),vec2(0.999))).r,
+    texture2D(uTexTo,toUv).g,
+    texture2D(uTexTo,clamp(toUv-dir*ca,vec2(0.001),vec2(0.999))).b
+  );
+  float mask=1.0-smoothstep(-0.075,0.055,d);
+  vec3 col=mix(fromCol,toCol,mask);
+  float crest=exp(-(d*d)/0.0016)*env;
+  float halo=exp(-(d*d)/0.014)*env;
+  col+=mix(uAccent,vec3(1.0),0.55)*crest*0.82+uAccent*halo*0.26;
+  gl_FragColor=vec4(col,1.0);
+}`,
+    side:THREE.BackSide,
+    transparent:false,
+    depthWrite:false
+  });
+  const mascotShaderFrag=`uniform sampler2D uMap;uniform float uSweep;uniform float uMode;uniform vec3 uAccent;varying vec2 vUv;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}
+void main(){
+  vec4 tex=texture2D(uMap,vUv);
+  if(tex.a<0.025)discard;
+  float n=vnoise(vUv*vec2(18.0,28.0))*0.62+vnoise(vUv*vec2(42.0,64.0))*0.38;
+  float field=vUv.y+(n-0.5)*0.22;
+  float edgePos=mix(-0.24,1.24,clamp(uSweep,0.0,1.0));
+  float d=field-edgePos;
+  float vis=uMode>0.5?(1.0-smoothstep(-0.06,0.06,d)):smoothstep(-0.06,0.06,d);
+  float spark=exp(-(d*d)/0.0038)*sin(clamp(uSweep,0.0,1.0)*3.14159265);
+  float a=tex.a*vis;
+  if(a<0.02)discard;
+  vec3 col=tex.rgb+mix(uAccent,vec3(1.0),0.5)*spark*1.25;
+  gl_FragColor=vec4(col,a);
+}`;
+  mascotOutMat=new THREE.ShaderMaterial({
+    uniforms:{uMap:{value:null},uSweep:{value:0},uMode:{value:0.0},uAccent:{value:new THREE.Color('#42d9ff')}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:mascotShaderFrag,
+    transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide
+  });
+  mascotInMat=new THREE.ShaderMaterial({
+    uniforms:{uMap:{value:null},uSweep:{value:0},uMode:{value:1.0},uAccent:{value:new THREE.Color('#42d9ff')}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:mascotShaderFrag,
+    transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide
+  });
+}
+
+function getBaseFov(){
+  const aspect=innerWidth/Math.max(1,innerHeight);
+  if(aspect<0.65)return 58;
+  if(innerWidth<760||aspect<0.95)return 54;
+  if(aspect>2.15)return 44;
+  return 48;
+}
+
+function getMascotLayout(){
+  const w=innerWidth,h=Math.max(1,innerHeight);
+  const aspect=w/h;
+  if(w>=1024&&h>=680){
+    const ultraScale=aspect>2.15?Math.max(0.88,2.15/aspect):1.0;
+    return{scale:ultraScale,yOffset:(1.0-ultraScale)*1.2};
+  }
+  if(aspect<0.85){
+    const scale=Math.min(1.0,Math.max(0.62,aspect*1.38));
+    const yOffset=(1.0-scale)*3.9+1.35;
+    return{scale,yOffset};
+  }
+  if(h<600){
+    const scale=Math.min(1.0,Math.max(0.55,h/680));
+    const yOffset=(1.0-scale)*2.2;
+    return{scale,yOffset};
+  }
+  const scale=Math.min(1.0,Math.max(0.78,w/1100));
+  return{scale,yOffset:(1.0-scale)*1.6};
+}
+
+function toggleHud(force){
+  hudMinimized=force!==undefined?force:!hudMinimized;
+  const hud=$('hud');
+  const toggleBtn=$('hud-toggle');
+  const icon=toggleBtn?.querySelector('.hud-toggle-icon');
+  if(hudMinimized){
+    hud.classList.add('minimized');
+    hud.setAttribute('aria-expanded','false');
+    if(toggleBtn){
+      toggleBtn.setAttribute('aria-label','Restore universe profile panel');
+      toggleBtn.title='Restore panel';
+    }
+    if(icon)icon.textContent='＋';
+  }else{
+    hud.classList.remove('minimized');
+    hud.setAttribute('aria-expanded','true');
+    if(toggleBtn){
+      toggleBtn.setAttribute('aria-label','Minimise universe profile panel');
+      toggleBtn.title='Minimise panel';
+    }
+    if(icon)icon.textContent='−';
+  }
+}
+
+function initChromaMaterial(){
+  if(chromaMaterial)return;
+  chromaMaterial=new THREE.ShaderMaterial({
+    uniforms:{
+      map:{value:null},
+      staticMap:{value:null},
+      uCrossfade:{value:0.0},
+      uKeyColor:{value:new THREE.Color(0,1,0)},
+      uThreshold:{value:0.12},
+      uSmoothing:{value:0.08},
+      uSpillReduction:{value:0.45},
+      opacity:{value:1.0}
+    },
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`uniform sampler2D map;uniform sampler2D staticMap;uniform float uCrossfade;uniform vec3 uKeyColor;uniform float uThreshold;uniform float uSmoothing;uniform float uSpillReduction;uniform float opacity;varying vec2 vUv;
+vec2 rgbToCbCr(vec3 rgb){float Cb=-0.168736*rgb.r-0.331264*rgb.g+0.500000*rgb.b;float Cr=0.500000*rgb.r-0.418688*rgb.g-0.081312*rgb.b;return vec2(Cb,Cr);}
+void main(){
+  vec4 staticColor=texture2D(staticMap,vUv);
+  vec4 videoColor=texture2D(map,vUv);
+  vec2 keyCbCr=rgbToCbCr(uKeyColor);
+  vec2 pixelCbCr=rgbToCbCr(videoColor.rgb);
+  float chromaDist=distance(pixelCbCr,keyCbCr);
+  float alpha=smoothstep(uThreshold,uThreshold+uSmoothing,chromaDist);
+  vec3 rgb=videoColor.rgb;
+  float maxRB=max(rgb.r,rgb.b);
+  if(rgb.g>maxRB){rgb.g-=(rgb.g-maxRB)*uSpillReduction;}
+  vec4 keyedVideo=vec4(rgb,alpha*videoColor.a);
+  vec4 finalColor=mix(staticColor,keyedVideo,clamp(uCrossfade,0.0,1.0));
+  if(finalColor.a<0.025)discard;
+  gl_FragColor=vec4(finalColor.rgb,finalColor.a*opacity);
+}`,
+    transparent:true,
+    depthWrite:false,
+    depthTest:false,
+    side:THREE.DoubleSide
+  });
+}
+function getOrCreateVideo(id){const d=DATA[id];if(!d||!d.video)return null;if(!videoElements[id]){const v=document.createElement('video');v.src=d.video;v.crossOrigin='anonymous';v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.muted=true;v.preload='none';v.style.display='none';document.body.appendChild(v);videoElements[id]=v;}return videoElements[id];}
+function getOrCreateVideoTexture(id){const v=getOrCreateVideo(id);if(!v)return null;if(!videoTextures[id]){const vt=new THREE.VideoTexture(v);vt.minFilter=THREE.LinearFilter;vt.magFilter=THREE.LinearFilter;vt.generateMipmaps=false;vt.encoding=THREE.sRGBEncoding;videoTextures[id]=vt;}return videoTextures[id];}
+function cancelVideoWait(){
+  if(rvfcHandle!==null&&currentVideo&&currentVideo.cancelVideoFrameCallback){
+    currentVideo.cancelVideoFrameCallback(rvfcHandle);
+    rvfcHandle=null;
+  }
+  if(fallbackTimer){
+    clearTimeout(fallbackTimer);
+    fallbackTimer=null;
+  }
+  if(videoCleanupFn){
+    videoCleanupFn();
+    videoCleanupFn=null;
+  }
+}
+function startFadeOut(){
+  if(videoState!=='playing'&&videoState!=='fade_in')return;
+  videoState='fade_out';
+  crossfadeStart=performance.now();
+  requestRender();
+}
+function stopVideo(){
+  cancelVideoWait();
+  const wasActive=videoState!=='idle';
+  videoState='idle';
+  if(currentVideo){
+    currentVideo.pause();
+    currentVideo.currentTime=0;
+    currentVideo.onended=null;
+    currentVideo.onerror=null;
+    currentVideo=null;
+  }
+  if(chromaMaterial){
+    chromaMaterial.uniforms.uCrossfade.value=0.0;
+  }
+  if(mascotMesh&&mascotMaterial){
+    mascotMesh.material=mascotMaterial;
+  }
+  if(mascotMaterial&&activeMascot){
+    mascotMaterial.map=activeMascot;
+    mascotMaterial.needsUpdate=true;
+  }
+  if(mascotMesh&&DATA[active]){
+    const layout=getMascotLayout();
+    mascotMesh.scale.set(DATA[active].mascotW*layout.scale,DATA[active].mascotH*layout.scale,1);
+    mascotMesh.position.y=DATA[active].floorY+layout.yOffset;
+  }
+  if(wasActive)requestRender();
+}
+function init3D(){if(!window.THREE)throw Error('Three.js failed to load');scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);camera.position.set(0,0,0);renderer=new THREE.WebGLRenderer({alpha:true,antialias:!coarse,powerPreference:'default',stencil:false,depth:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,coarse?1:1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.domElement.setAttribute('aria-hidden','true');world.appendChild(renderer.domElement);rig=new THREE.Group();scene.add(rig);
+const bgGeo=new THREE.CylinderGeometry(60,60,150,64,1,true,Math.PI/2,Math.PI);bgMaterial=new THREE.MeshBasicMaterial({side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false});bgMesh=new THREE.Mesh(bgGeo,bgMaterial);bgMesh.renderOrder=0;rig.add(bgMesh);
+const geo=new THREE.PlaneGeometry(1,1);geo.translate(0,.5,0);mascotMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,depthTest:false,alphaTest:.025,side:THREE.DoubleSide});mascotMesh=new THREE.Mesh(geo,mascotMaterial);mascotMesh.renderOrder=2;mascotMesh.rotation.y=Math.PI;rig.add(mascotMesh);initPortalShaders();initMascotUltFX();mascotOutMesh=new THREE.Mesh(geo,mascotOutMat);mascotOutMesh.renderOrder=1;mascotOutMesh.rotation.y=Math.PI;mascotOutMesh.visible=false;rig.add(mascotOutMesh);clock=new THREE.Clock();raycaster=new THREE.Raycaster();ndc=new THREE.Vector2();initChromaMaterial();resize();loadUniverse(active,true);requestRender();}
+function resize(){if(!renderer)return;const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);camera.aspect=w/h;camera.fov=getBaseFov();camera.updateProjectionMatrix();if(bgTransitionMat)bgTransitionMat.uniforms.uAspect.value=w/h;renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer: coarse)').matches?1.15:1.35));if(mascotMesh&&DATA[active]){const layout=getMascotLayout();mascotMesh.scale.set(DATA[active].mascotW*layout.scale,DATA[active].mascotH*layout.scale,1);mascotMesh.position.y=DATA[active].floorY+layout.yOffset;}requestRender()}
+function requestRender(){if(!raf&&!parentPaused)raf=requestAnimationFrame(render)}
+function render(t){raf=0;if(!renderer||document.hidden||parentPaused)return;const frameGap=(portalMorph.active||ultFX.active)?14:33;if(!reduced&&t-lastRender<frameGap){raf=requestAnimationFrame(render);return}lastRender=t;
+
+if(!drag&&Math.abs(touchVelocityX)>0.00008){
+  targetYaw=THREE.MathUtils.clamp(targetYaw+touchVelocityX,-.68,.68);
+  touchVelocityX*=0.91;
+  if(targetYaw<=-.68||targetYaw>=.68)touchVelocityX=0;
+}
+
+const baseFov=getBaseFov();
+let morphLiftY=0,morphScale=1;
+
+if(portalMorph.active){
+  const elapsed=Math.max(0,t-portalMorph.startTime);
+  const p=Math.max(0,Math.min(1,elapsed/portalMorph.duration));
+  // Smooth ease-in-out cubic for the expanding liquid-prism portal wave
+  const ease=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  if(bgTransitionMat){
+    bgTransitionMat.uniforms.uProgress.value=ease;
+    bgTransitionMat.uniforms.uAspect.value=innerWidth/Math.max(1,innerHeight);
+  }
+  // Gentle, luxurious FOV breath (zero jarring whip-pan)
+  camera.fov=baseFov+Math.sin(p*Math.PI)*5.5;
+  camera.updateProjectionMatrix();
+  yaw=portalMorph.fromYaw*(1-ease);
+  pitch=portalMorph.fromPitch*(1-ease);
+  rig.rotation.y=yaw;
+  camera.rotation.x=pitch;
+
+  // Outgoing mascot dissolves bottom-to-top (p: 0.0 -> 0.56)
+  const outP=Math.max(0,Math.min(1,p/0.56));
+  if(mascotOutMat&&mascotOutMesh){
+    mascotOutMat.uniforms.uSweep.value=outP;
+    mascotOutMesh.visible=outP<0.995;
+  }
+  // Incoming mascot materializes bottom-to-top (p: 0.22 -> 0.88)
+  const inP=Math.max(0,Math.min(1,(p-0.22)/0.66));
+  const inEase=1-Math.pow(1-inP,3);
+  if(mascotInMat){
+    mascotInMat.uniforms.uSweep.value=inP;
+  }
+  morphLiftY=-0.55*(1-inEase);
+  morphScale=0.96+0.04*inEase;
+
+  // Update HUD cleanly as the new reality portal opens
+  if(!portalMorph.uiUpdated&&p>=0.18){
+    portalMorph.uiUpdated=true;
+    updateUI(portalMorph.toId);
+    const hudBody=$('hud-body');
+    if(hudBody){
+      hudBody.classList.remove('hud-shift-out');
+      void hudBody.offsetWidth;
+      hudBody.classList.add('hud-shift-in');
+    }
+  }
+
+  if(p>=1){
+    portalMorph.active=false;
+    camera.fov=baseFov;
+    camera.updateProjectionMatrix();
+    bgMesh.material=bgMaterial;
+    bgMaterial.opacity=1;
+    mascotMesh.material=mascotMaterial;
+    mascotMaterial.opacity=1;
+    if(mascotOutMesh)mascotOutMesh.visible=false;
+    yaw=0;pitch=0;targetYaw=0;targetPitch=0;
+    rig.rotation.y=0;camera.rotation.x=0;
+    busy=false;
+    try{window.parent.postMessage({type:'MASCOT_READY',universe:active},'*')}catch{}
+  }
+}else{
+  yaw+=(targetYaw-yaw)*.085;pitch+=(targetPitch-pitch)*.085;rig.rotation.y=yaw;camera.rotation.x=pitch;
+}
+
+if(mascotMesh&&activeMascot){
+  const d=DATA[active],phase=t*.001;
+  const layout=getMascotLayout();
+  const mScale=layout.scale;
+  const mY=layout.yOffset;
+  const baseW=d.mascotW*mScale;
+  const baseH=d.mascotH*mScale;
+  const rawIdle=reduced?0:Math.sin(phase*.82)*.34;
+  const rawBreath=reduced?1:1+Math.sin(phase*1.12)*.018;
+  let idle=rawIdle,breath=rawBreath,opacity=1,sx=1,sy=1,tilt=0,extraY=0;
+  const videoAspect=(currentVideo&&currentVideo.videoWidth&&currentVideo.videoHeight)?(currentVideo.videoWidth/currentVideo.videoHeight):(720/1280);
+  const targetW=baseH*videoAspect;
+
+  if(videoState==='loading'){
+    idle=rawIdle;
+    breath=rawBreath;
+    mascotMesh.scale.set(baseW*breath,baseH*breath,1);
+  }else if(videoState==='fade_in'){
+    const progress=Math.min(1,Math.max(0,(t-crossfadeStart)/CROSSFADE_DURATION));
+    if(chromaMaterial)chromaMaterial.uniforms.uCrossfade.value=progress;
+    const idleWeight=1.0-progress;
+    idle=rawIdle*idleWeight;
+    breath=1+(rawBreath-1)*idleWeight;
+    const curW=baseW*breath*idleWeight+targetW*progress;
+    mascotMesh.scale.set(curW,baseH,1);
+    if(progress>=1.0){videoState='playing';}
+  }else if(videoState==='playing'){
+    if(chromaMaterial)chromaMaterial.uniforms.uCrossfade.value=1.0;
+    idle=0;
+    breath=1;
+    mascotMesh.scale.set(targetW,baseH,1);
+    if(currentVideo&&currentVideo.duration>0.5&&(currentVideo.duration-currentVideo.currentTime<=(CROSSFADE_DURATION/1000)+0.02)){
+      startFadeOut();
+    }
+  }else if(videoState==='fade_out'){
+    const progress=Math.min(1,Math.max(0,(t-crossfadeStart)/CROSSFADE_DURATION));
+    if(chromaMaterial)chromaMaterial.uniforms.uCrossfade.value=1.0-progress;
+    idle=rawIdle*progress;
+    breath=1+(rawBreath-1)*progress;
+    const curW=targetW*(1-progress)+baseW*breath*progress;
+    mascotMesh.scale.set(curW,baseH,1);
+    if(progress>=1.0){stopVideo();}
+  }else{
+    if(ultFX.active){
+      const eMs=Math.max(0,t-ultFX.startTime);
+      const uP=Math.max(0,Math.min(1,eMs/ultFX.duration));
+      const uTime=eMs*0.001;
+      const isFuture=ultFX.type==='futureverse';
+      const anchorY=(d.floorY+mY)+baseH*(isFuture?0.54:0.62);
+      ultGroup.position.set(0,anchorY,d.stageZ);
+      ultHaloMesh.position.set(0,0,-1.4);
+      const haloSz=(isFuture?25.0:22.0)*mScale;
+      ultHaloMesh.scale.set(haloSz,haloSz,1);
+      ultHaloMat.uniforms.uTime.value=uTime;
+      ultHaloMat.uniforms.uProg.value=uP;
+      ultPartMatBack.uniforms.uTime.value=uTime;
+      ultPartMatBack.uniforms.uProg.value=uP;
+      ultPartMatFront.uniforms.uTime.value=uTime;
+      ultPartMatFront.uniforms.uProg.value=uP;
+      mascotUltMat.uniforms.uProg.value=uP;
+
+      if(isFuture){
+        // Futureverse: 3D gimbal-precessing Chrono-Gyroscope rings + smooth zero-G levitation
+        const levEnv=Math.sin(uP*Math.PI);
+        const levLift=Math.pow(levEnv,0.85)*1.28;
+        extraY=levLift;
+        sx=1+levEnv*0.028;
+        sy=1+levEnv*0.032;
+        tilt=Math.sin(uTime*2.1)*0.012*levEnv;
+        const alignDip=Math.exp(-Math.pow(uP-0.5,2.0)/0.018);
+        const ringScales=[18.5,14.8,11.6];
+        ultRings.forEach((r,idx)=>{
+          const open=Math.min(1,uP*3.6)*(1-Math.max(0,(uP-0.78)/0.22));
+          const sc=ringScales[idx]*mScale*(0.55+0.45*Math.pow(open,0.65));
+          r.mesh.scale.set(sc,sc,1);
+          r.mesh.position.set(0,levLift*0.45,-1.1-idx*0.25);
+          const spin=uTime*(idx===0?0.75:idx===1?-1.05:1.45);
+          const tiltAmt=1.0-alignDip*0.72;
+          r.mesh.rotation.set(
+            (idx===0?0.48:idx===1?-0.58:0.35)*tiltAmt+Math.sin(spin*0.6)*0.22*tiltAmt,
+            (idx===0?-0.42:idx===1?0.52:-0.62)*tiltAmt+Math.cos(spin*0.5)*0.26*tiltAmt,
+            spin
+          );
+          r.mat.uniforms.uTime.value=uTime;
+          r.mat.uniforms.uProg.value=uP;
+        });
+      }else{
+        // Humanverse: rhythmic chest-core biometric shockwaves + grounded confident surge
+        const pulseEnv=Math.sin(uP*Math.PI);
+        const beat=Math.pow(Math.max(0,Math.sin(uP*Math.PI*3.0)),2.0);
+        extraY=pulseEnv*0.26+beat*0.14;
+        sx=1+pulseEnv*0.02+beat*0.014;
+        sy=1+pulseEnv*0.022+beat*0.012;
+        tilt=Math.sin(uTime*1.8)*0.008*pulseEnv;
+        ultRings.forEach((r,idx)=>{
+          const sc=23.5*mScale;
+          r.mesh.scale.set(sc,sc,1);
+          r.mesh.position.set(0,extraY*0.35,-0.9-idx*0.2);
+          r.mesh.rotation.set(0,0,idx*0.4+uTime*0.12);
+          r.mat.uniforms.uTime.value=uTime;
+          r.mat.uniforms.uProg.value=uP;
+        });
+      }
+      if(!portalMorph.active){
+        camera.fov=baseFov-Math.sin(uP*Math.PI)*(isFuture?2.6:2.0);
+        camera.updateProjectionMatrix();
+      }
+      if(uP>=1){
+        stopMascotUltFX();
+        if(!portalMorph.active){camera.fov=baseFov;camera.updateProjectionMatrix();}
+      }
+    }else if(clicking){
+      const e=(performance.now()-clickStarted)/1000;
+      if(e>3.55){clicking=false;clickType='';mascotMaterial.opacity=1;}
+      else if(!reduced){
+        const env=Math.sin(Math.PI*Math.min(1,e/3.55));
+        switch(clickType){
+          case'techverse':{const boot=Math.max(0,Math.min(1,(e-.18)/.85));opacity=e<.22?1:e<.62?1-(e-.22)/.4*.88:e<1.25?.12+boot*.88:1;const flick=e>.55&&e<1.2?Math.sin(e*75)*.008:0;sx=1+flick;sy=1-flick;break;}
+          case'gameverse':{const bounce=Math.max(0,Math.sin((e-.2)*9))*Math.exp(-Math.max(0,e-.2)*1.1);extraY=bounce*1.05;sy=1-.045*bounce;sx=1+.035*bounce;tilt=Math.sin(e*7)*.012*env;break;}
+          case'vibeverse':{const beat=Math.sin(e*10.5)*Math.exp(-e*.62);extraY=Math.max(0,beat)*.62;sx=1+beat*.018;sy=1+beat*.025;tilt=Math.sin(e*5.2)*.012*env;break;}
+          case'aiverse':{const awaken=Math.sin(Math.min(1,e/1.15)*Math.PI);sx=1+awaken*.035;sy=1+awaken*.035;tilt=Math.sin(e*2.4)*.006*env;break;}
+          case'cyberverse':{const lock=e>.45&&e<1.2?Math.sin(e*54)*.012:0;sx=1+lock;tilt=lock*.45;sy=1+Math.sin(Math.min(1,e/1.5)*Math.PI)*.018;break;}
+          case'humanverse':{const welcome=Math.sin(Math.min(1,e/1.1)*Math.PI);tilt=Math.sin(e*2.5)*.018*env;sx=1+welcome*.018;sy=1+welcome*.012;break;}
+          case'futureverse':{const lev=Math.sin(Math.min(1,e/2.7)*Math.PI);extraY=lev*1.25;sx=1+lev*.025;sy=1+lev*.035;tilt=Math.sin(e*1.6)*.009*env;break;}
+        }
+      }
+    }
+    mascotMesh.scale.set(baseW*breath*sx*morphScale,baseH*breath*sy*morphScale,1);
+  }
+  mascotMaterial.opacity=opacity;
+  mascotMesh.visible=true;
+  mascotMesh.position.y=(d.floorY+mY)+idle+extraY+morphLiftY;
+  mascotMesh.position.x=0;
+  mascotMesh.position.z=d.stageZ;
+  mascotMesh.rotation.set(0,Math.PI,tilt);
+  const fx=$('mascot-effect');
+  if(fx.classList.contains('playing')){
+    const v=new THREE.Vector3(0,(d.floorY+mY)+baseH*.53+idle+extraY,d.stageZ);
+    v.applyMatrix4(rig.matrixWorld).project(camera);
+    fx.style.left=((v.x*.5+.5)*innerWidth)+'px';
+    fx.style.top=((-v.y*.5+.5)*innerHeight)+'px';
+  }
+}
+renderer.render(scene,camera);raf=requestAnimationFrame(render)}
+function texture(path){return new Promise((resolve,reject)=>new THREE.TextureLoader().load(path,t=>{t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;resolve(t)},undefined,reject))}
+async function getUniverseTextures(id){if(textureCache[id])return textureCache[id];const d=DATA[id];const pair=await Promise.all([texture('assets/'+d.bg),texture('assets/'+d.mascot)]);textureCache[id]=pair;return pair;}
+function applyUniverseScene(id,b,m){const d=DATA[id];activeTexture=b;activeMascot=m;bgMaterial.map=b;bgMaterial.needsUpdate=true;mascotMaterial.map=m;mascotMaterial.needsUpdate=true;const layout=getMascotLayout();mascotMesh.scale.set(d.mascotW*layout.scale,d.mascotH*layout.scale,1);mascotMesh.position.set(0,d.floorY+layout.yOffset,d.stageZ);mascotMesh.rotation.set(0,Math.PI,0);mascotMesh.visible=true;bgMesh.material=bgMaterial;mascotMesh.material=mascotMaterial;if(mascotOutMesh)mascotOutMesh.visible=false;bgMaterial.opacity=1;mascotMaterial.opacity=1;targetYaw=0;targetPitch=0;touchVelocityX=0;}
+async function loadUniverse(id,initial=false){const d=DATA[id];if(!d||busy)return;const prevId=active;const prevBg=activeTexture;const prevMascot=activeMascot;stopVideo();stopMascotUltFX();busy=true;clicking=false;clickType='';clearTimeout(effectTimer);const fx=$('mascot-effect');fx.className='';if(initial||reduced||!prevBg||!prevMascot){portalMorph.active=false;active=id;updateUI(id);try{window.parent.postMessage({type:'UNIVERSE_CHANGED',universe:id},'*')}catch{}try{const [b,m]=await getUniverseTextures(id);applyUniverseScene(id,b,m);requestRender();}catch(err){console.error('Could not load universe assets:',err);showToast('ASSET LOAD ERROR — CHECK CONNECTION')}finally{busy=false;try{window.parent.postMessage({type:'MASCOT_READY',universe:active},'*')}catch{}}return;}const hudBody=$('hud-body');if(hudBody){hudBody.classList.remove('hud-shift-in');hudBody.classList.add('hud-shift-out');}try{const [b,m]=await getUniverseTextures(id);const prevData=DATA[prevId];const layout=getMascotLayout();active=id;activeTexture=b;activeMascot=m;bgMaterial.map=b;bgMaterial.needsUpdate=true;mascotMaterial.map=m;mascotMaterial.needsUpdate=true;try{window.parent.postMessage({type:'UNIVERSE_CHANGED',universe:id},'*')}catch{}bgTransitionMat.uniforms.uTexFrom.value=prevBg;bgTransitionMat.uniforms.uTexTo.value=b;bgTransitionMat.uniforms.uProgress.value=0;bgTransitionMat.uniforms.uAspect.value=innerWidth/Math.max(1,innerHeight);bgTransitionMat.uniforms.uAccent.value.set(d.color);bgMesh.material=bgTransitionMat;mascotOutMat.uniforms.uMap.value=prevMascot;mascotOutMat.uniforms.uSweep.value=0;mascotOutMat.uniforms.uAccent.value.set(prevData.color);mascotOutMesh.scale.set(prevData.mascotW*layout.scale,prevData.mascotH*layout.scale,1);mascotOutMesh.position.set(0,prevData.floorY+layout.yOffset,prevData.stageZ);mascotOutMesh.rotation.set(0,Math.PI,0);mascotOutMesh.visible=true;mascotInMat.uniforms.uMap.value=m;mascotInMat.uniforms.uSweep.value=0;mascotInMat.uniforms.uAccent.value.set(d.color);mascotMesh.material=mascotInMat;mascotMesh.scale.set(d.mascotW*layout.scale,d.mascotH*layout.scale,1);mascotMesh.position.set(0,d.floorY+layout.yOffset,d.stageZ);mascotMesh.rotation.set(0,Math.PI,0);mascotMesh.visible=true;portalMorph.active=true;portalMorph.startTime=performance.now();portalMorph.fromId=prevId;portalMorph.toId=id;portalMorph.uiUpdated=false;portalMorph.fromYaw=yaw;portalMorph.fromPitch=pitch;touchVelocityX=0;requestRender();}catch(err){console.error('Could not load universe assets:',err);showToast('ASSET LOAD ERROR — CHECK CONNECTION');if(hudBody)hudBody.classList.remove('hud-shift-out');portalMorph.active=false;busy=false;}}
+function updateUI(id){const d=DATA[id],idx=order.indexOf(id)+1;document.documentElement.style.setProperty('--accent',d.color);document.documentElement.style.setProperty('--accent-rgb',d.rgb);$('brand-accent').style.color=d.color;$('universe-title').textContent=d.title;$('universe-title').style.color=d.color;$('universe-desc').textContent=d.desc;$('sector-code').textContent=`SECTOR ${String(idx).padStart(2,'0')} / 07`;$('event-count').textContent=String(d.events.length).padStart(2,'0')+' EVENTS';$('events').innerHTML=d.events.map((name,i)=>`<div class="event"><span>${name}</span><small>EVENT 0${i+1}</small></div>`).join('');document.querySelectorAll('.nav-btn').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.target===id)));document.querySelectorAll('.mobile-nav-item').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.target===id)));if(debug)syncDebug()}
+function buildNav(){const labels={techverse:'Techverse',gameverse:'Gameverse',vibeverse:'Vibeverse',aiverse:'AIverse',cyberverse:'Cyberverse',humanverse:'Humanverse',futureverse:'Futureverse'};$('universe-nav').innerHTML=order.map(id=>`<button class="nav-btn" data-target="${id}" aria-pressed="${id===active}" type="button">${labels[id]}</button>`).join('');$('universe-nav').addEventListener('click',e=>{const b=e.target.closest('.nav-btn');if(b)switchUniverse(b.dataset.target)})}
+function toggleSecondaryMenu(){}
+function setupMobileNav(){const wrapper=$('mobile-dock-wrapper');if(!wrapper)return;wrapper.addEventListener('click',e=>{const item=e.target.closest('.mobile-nav-item');if(item){e.stopPropagation();const target=item.dataset.target;if(target)switchUniverse(target);}});}
+function switchUniverse(id){if(id===active||busy)return;loadUniverse(id)}
+function resetView(){targetYaw=0;targetPitch=0;touchVelocityX=0;requestRender()}
+function pointerDown(e){
+  if(e.target.closest('button,aside,nav,#mobile-dock-wrapper'))return;
+  drag=true;
+  isTouchDrag=e.pointerType==='touch'||coarse;
+  touchVelocityX=0;
+  pressX=lastX=e.clientX;
+  pressY=lastY=e.clientY;
+  pressAt=lastMoveTime=performance.now();
+  world.classList.add('dragging');
+  world.setPointerCapture?.(e.pointerId);
+}
+function pointerMove(e){
+  if(!drag)return;
+  const now=performance.now();
+  const dt=Math.max(8,now-lastMoveTime);
+  const dx=e.clientX-lastX,dy=e.clientY-lastY;
+  if(isTouchDrag){
+    const touchSensX=0.0044;
+    const touchSensY=0.0006;
+    targetYaw=THREE.MathUtils.clamp(targetYaw-dx*touchSensX,-.68,.68);
+    targetPitch=THREE.MathUtils.clamp(targetPitch+dy*touchSensY,-.09,.09);
+    const instVx=(-dx*touchSensX)/(dt/16.67);
+    touchVelocityX=touchVelocityX*0.35+instVx*0.65;
+  }else{
+    targetYaw=THREE.MathUtils.clamp(targetYaw-dx*.0024,-.68,.68);
+    targetPitch=THREE.MathUtils.clamp(targetPitch+dy*.0012,-.12,.12);
+    touchVelocityX=0;
+  }
+  lastX=e.clientX;
+  lastY=e.clientY;
+  lastMoveTime=now;
+  requestRender();
+}
+function pointerUp(e){
+  if(drag){
+    const now=performance.now();
+    const timeSinceMove=now-lastMoveTime;
+    const elapsed=now-pressAt;
+    const dist=Math.hypot(e.clientX-pressX,e.clientY-pressY);
+    if(timeSinceMove>90||!isTouchDrag){
+      touchVelocityX=0;
+    }else{
+      touchVelocityX=THREE.MathUtils.clamp(touchVelocityX,-.04,.04);
+    }
+    if(dist<10&&elapsed<450){
+      touchVelocityX=0;
+      tryMascotClick(e);
+    }
+  }
+  drag=false;
+  world.classList.remove('dragging');
+}
+function tryMascotClick(e){
+  if(!renderer||!mascotMesh||!activeMascot||busy||performance.now()-lastMascotClick<850)return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  ndc.x=((e.clientX-rect.left)/rect.width)*2-1;
+  ndc.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(ndc,camera);
+  const hits=raycaster.intersectObject(mascotMesh,false);
+  if(!hits.length)return;
+  if(DATA[active]&&DATA[active].video){
+    if(videoState!=='idle')return;
+    lastMascotClick=performance.now();
+    const v=getOrCreateVideo(active);
+    const vt=getOrCreateVideoTexture(active);
+    if(v&&vt){
+      videoState='loading';
+      currentVideo=v;
+      v.currentTime=0;
+      if(!chromaMaterial)initChromaMaterial();
+      const d=DATA[active];
+      if(d.keyColor){chromaMaterial.uniforms.uKeyColor.value.setRGB(d.keyColor[0],d.keyColor[1],d.keyColor[2]);}else{chromaMaterial.uniforms.uKeyColor.value.setRGB(0,1,0);}
+      chromaMaterial.uniforms.uThreshold.value=d.keyThreshold||0.12;
+      chromaMaterial.uniforms.uSmoothing.value=d.keySmoothing||0.08;
+      chromaMaterial.uniforms.uSpillReduction.value=d.spill||0.45;
+      chromaMaterial.uniforms.map.value=vt;
+      chromaMaterial.uniforms.staticMap.value=activeMascot;
+      chromaMaterial.uniforms.uCrossfade.value=0.0;
+      v.onended=()=>{
+        if(videoState==='playing'||videoState==='fade_in')startFadeOut();
+        else stopVideo();
+      };
+      v.onerror=(err)=>{console.warn('Video playback error, retaining mascot:',err);stopVideo();};
+      let firstFrameFired=false;
+      const onFirstFrame=()=>{
+        if(firstFrameFired||videoState!=='loading')return;
+        firstFrameFired=true;
+        cancelVideoWait();
+        videoState='fade_in';
+        crossfadeStart=performance.now();
+        mascotMesh.material=chromaMaterial;
+        chromaMaterial.uniforms.uCrossfade.value=0.0;
+        requestRender();
+      };
+      cancelVideoWait();
+      if(typeof v.requestVideoFrameCallback==='function'){
+        rvfcHandle=v.requestVideoFrameCallback(()=>onFirstFrame());
+      }
+      const checkReady=()=>{
+        if(v.readyState>=2&&v.currentTime>0)onFirstFrame();
+      };
+      v.addEventListener('loadeddata',checkReady,{once:true});
+      v.addEventListener('canplay',checkReady,{once:true});
+      v.addEventListener('timeupdate',checkReady);
+      videoCleanupFn=()=>{
+        v.removeEventListener('loadeddata',checkReady);
+        v.removeEventListener('canplay',checkReady);
+        v.removeEventListener('timeupdate',checkReady);
+      };
+      fallbackTimer=setTimeout(()=>{
+        if(v.readyState>=2){
+          onFirstFrame();
+        }else if(videoState==='loading'){
+          console.warn('Video frame timeout, retaining mascot');
+          stopVideo();
+        }
+      },2000);
+      const p=v.play();
+      if(p!==undefined){
+        p.catch(err=>{console.warn('Video play error, retaining mascot:',err);stopVideo();});
+      }
+      requestRender();
+      return;
+    }
+  }
+  if(DATA[active]&&DATA[active].customUlt){
+    if(ultFX.active)return;
+    lastMascotClick=performance.now();
+    startMascotUltFX(DATA[active].customUlt);
+    return;
+  }
+  lastMascotClick=performance.now();
+  clickStarted=lastMascotClick;
+  clicking=true;
+  clickType=active;
+  const fx=$('mascot-effect');
+  const captions={techverse:['SYSTEM ONLINE','BOOT SEQUENCE COMPLETE'],gameverse:['LEVEL UP +1','XP ACQUIRED // PLAYER READY'],vibeverse:['FREQUENCY LOCKED','FEEL THE BEAT'],aiverse:['AI ONLINE','NEURAL NETWORK SYNCHRONIZED'],cyberverse:['SYSTEM SECURED','THREAT SIGNATURE CLEARED'],humanverse:['CREATE. CONNECT. INSPIRE.','A LITTLE HUMAN SPARK'],futureverse:['TIME FIELD STABLE','WELCOME TO TOMORROW']};
+  fx.className='';
+  fx.classList.add('fx-'+active);
+  fx.querySelector('.fx-caption').textContent=captions[active][0];
+  fx.querySelector('.fx-subcaption').textContent=captions[active][1];
+  void fx.offsetWidth;
+  fx.classList.add('playing');
+  clearTimeout(effectTimer);
+  effectTimer=setTimeout(()=>{fx.classList.remove('playing')},3650);
+  requestRender();
+}
+let toastTimer;function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
+function enterUniverse(){showToast(`${DATA[active].title} // REGISTRATION COMING SOON`)}
+function setupDebug(){const fields=[['floorY','Floor elevation',-20,2,.1],['stageZ','Podium depth',-40,-10,.5],['mascotH','Mascot height',6,30,.2],['mascotW','Mascot width',3,20,.2],['keyThreshold','Chroma threshold',0.02,0.5,.01],['keySmoothing','Chroma smoothing',0.01,0.3,.01],['spill','Chroma spill cut',0,1,.05]];$('debug-controls').innerHTML=fields.map(([k,label,min,max,step])=>`<label class="debug-row"><span>${label}</span><output id="out-${k}"></output><input type="range" min="${min}" max="${max}" step="${step}" data-key="${k}"></label>`).join('');$('debug-controls').addEventListener('input',e=>{const k=e.target.dataset.key;if(!k)return;const v=+e.target.value;DATA[active][k]=v;$('out-'+k).value=v.toFixed(2);if(k==='floorY')mascotMesh.position.y=v;if(k==='stageZ')mascotMesh.position.z=v;if(k==='mascotH')mascotMesh.scale.y=v;if(k==='mascotW')mascotMesh.scale.x=v;if(k==='keyThreshold'&&chromaMaterial)chromaMaterial.uniforms.uThreshold.value=v;if(k==='keySmoothing'&&chromaMaterial)chromaMaterial.uniforms.uSmoothing.value=v;if(k==='spill'&&chromaMaterial)chromaMaterial.uniforms.uSpillReduction.value=v;requestRender()});$('debug-close').onclick=()=>document.body.classList.remove('debug-mode');$('copy-config').onclick=async()=>{const o={};for(const id of order){const d=DATA[id];o[id]={floorY:d.floorY,stageZ:d.stageZ,mascotW:d.mascotW,mascotH:d.mascotH,keyThreshold:d.keyThreshold,keySmoothing:d.keySmoothing,spill:d.spill}}try{await navigator.clipboard.writeText(JSON.stringify(o,null,2));showToast('CALIBRATION COPIED')}catch{showToast('CLIPBOARD UNAVAILABLE')}};$('reset-config').onclick=()=>{location.reload()};syncDebug()}
+function syncDebug(){if(!debug)return;for(const k of ['floorY','stageZ','mascotH','mascotW','keyThreshold','keySmoothing','spill']){const input=$(`debug`).querySelector(`[data-key="${k}"]`);if(input&&DATA[active][k]!==undefined){input.value=DATA[active][k];$('out-'+k).value=(+DATA[active][k]).toFixed(2)}}}
+$('reset-view').onclick=resetView;$('look-center').onclick=resetView;$('look-left').onclick=()=>{targetYaw=.48;requestRender()};$('look-right').onclick=()=>{targetYaw=-.48;requestRender()};$('enter-btn').onclick=enterUniverse;window.addEventListener('resize',resize);window.addEventListener('orientationchange',resize);window.visualViewport?.addEventListener('resize',resize);world.addEventListener('pointerdown',pointerDown);window.addEventListener('pointermove',pointerMove,{passive:true});window.addEventListener('pointerup',pointerUp);window.addEventListener('pointercancel',pointerUp);
+$('hud-toggle').onclick=(e)=>{e.stopPropagation();toggleHud();};
+$('hud').onclick=(e)=>{if(hudMinimized&&!e.target.closest('button'))toggleHud(false);};
+if(innerWidth<=760&&innerHeight<=740)toggleHud(true);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){resetView();toggleSecondaryMenu(false);}if(e.key.toLowerCase()==='c'&&e.altKey){document.body.classList.toggle('debug-mode');debug=document.body.classList.contains('debug-mode');if(debug)syncDebug()}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else requestRender()});const _retBtn=$('return-nexus-btn');if(_retBtn){_retBtn.onclick=(e)=>{e.stopPropagation();stopVideo();stopMascotUltFX();try{window.parent.postMessage({type:'RETURN_TO_NEXUS',universe:active},'*')}catch{}};}window.addEventListener('message',(ev)=>{const msg=ev.data;if(!msg||typeof msg!=='object')return;if(msg.type==='SELECT_UNIVERSE'&&DATA[msg.universe]){if(msg.universe===active){resetView();try{window.parent.postMessage({type:'MASCOT_READY',universe:active},'*')}catch{}}else{busy=false;loadUniverse(msg.universe,true);}}else if(msg.type==='PAUSE_RENDER'){parentPaused=true;stopVideo();stopMascotUltFX();if(raf){cancelAnimationFrame(raf);raf=0;}}else if(msg.type==='RESUME_RENDER'){parentPaused=false;requestRender();}});buildNav();setupMobileNav();setupDebug();
+try{init3D()}catch(e){console.error(e);world.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#d7eaff;background:radial-gradient(circle,#10243b,#030711)"><div><h2 style="font:700 22px Orbitron">REALITY FALLBACK MODE</h2><p>WebGL is unavailable on this device. Please use a browser with WebGL enabled.</p></div></div>';showToast('WEBGL UNAVAILABLE — FALLBACK MODE')}
+})();
+</script>
+</body></html>

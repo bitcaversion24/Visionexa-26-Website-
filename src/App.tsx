@@ -1,0 +1,179 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react';
+import HomePage from './pages/HomePage';
+import { PortalTransition, PortalTransitionDirection } from './components/PortalTransition';
+
+const loadMultiversePage = () => import('./pages/MultiversePage');
+const MultiversePage = lazy(loadMultiversePage);
+
+type ActiveView = 'home' | 'multiverse';
+
+interface ActiveTransition {
+  id: number;
+  direction: PortalTransitionDirection;
+}
+
+function getInitialView(): ActiveView {
+  if (typeof window !== 'undefined' && window.location.hash === '#multiverse') {
+    return 'multiverse';
+  }
+  return 'home';
+}
+
+export default function App() {
+  const [activeView, setActiveView] = useState<ActiveView>(getInitialView);
+  const [transition, setTransition] = useState<ActiveTransition | null>(null);
+  const savedScrollYRef = useRef<number>(0);
+  const prefetchedRef = useRef<boolean>(false);
+  const transitionIdRef = useRef<number>(0);
+
+  const handlePrefetchMultiverse = useCallback(() => {
+    if (prefetchedRef.current) return;
+    prefetchedRef.current = true;
+    void loadMultiversePage();
+    void import('./three/proceduralTextures').then((m) => m.prewarmCosmicTextures());
+  }, []);
+
+  // Warm up Multiverse JS chunk & procedural textures gently when browser is idle on HomePage
+  useEffect(() => {
+    if (activeView !== 'home' || prefetchedRef.current) return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | null = null;
+    const timerId = window.setTimeout(() => {
+      if (win.requestIdleCallback) {
+        idleId = win.requestIdleCallback(() => handlePrefetchMultiverse(), { timeout: 2500 });
+      } else {
+        handlePrefetchMultiverse();
+      }
+    }, 1800);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (idleId !== null && win.cancelIdleCallback) {
+        win.cancelIdleCallback(idleId);
+      }
+    };
+  }, [activeView, handlePrefetchMultiverse]);
+
+  // Lock page scrolling when viewing the full-screen 3D Multiverse experience
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+
+    if (activeView === 'multiverse') {
+      html.classList.add('multiverse-active');
+      body.classList.add('multiverse-active');
+    } else {
+      html.classList.remove('multiverse-active');
+      body.classList.remove('multiverse-active');
+    }
+
+    return () => {
+      html.classList.remove('multiverse-active');
+      body.classList.remove('multiverse-active');
+    };
+  }, [activeView]);
+
+  // Keep view synchronized with browser Back / Forward navigation
+  useEffect(() => {
+    const syncViewWithHash = () => {
+      const nextView: ActiveView =
+        window.location.hash === '#multiverse' ? 'multiverse' : 'home';
+      setActiveView(nextView);
+    };
+
+    window.addEventListener('hashchange', syncViewWithHash);
+    window.addEventListener('popstate', syncViewWithHash);
+    return () => {
+      window.removeEventListener('hashchange', syncViewWithHash);
+      window.removeEventListener('popstate', syncViewWithHash);
+    };
+  }, []);
+
+  const handleBreachPortal = useCallback(() => {
+    if (transition) return;
+    handlePrefetchMultiverse();
+    savedScrollYRef.current = window.scrollY;
+    transitionIdRef.current += 1;
+    setTransition({ id: transitionIdRef.current, direction: 'enter' });
+  }, [transition, handlePrefetchMultiverse]);
+
+  const handleReturnHome = useCallback(() => {
+    if (transition) return;
+    transitionIdRef.current += 1;
+    setTransition({ id: transitionIdRef.current, direction: 'exit' });
+  }, [transition]);
+
+  const handleTransitionMidpoint = useCallback(() => {
+    if (!transition) return;
+
+    if (transition.direction === 'enter') {
+      if (window.location.hash !== '#multiverse') {
+        window.history.pushState({ view: 'multiverse' }, '', '#multiverse');
+      }
+      setActiveView('multiverse');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } else {
+      if (window.location.hash === '#multiverse') {
+        window.history.pushState({ view: 'home' }, '', '#portal');
+      }
+      setActiveView('home');
+
+      window.requestAnimationFrame(() => {
+        const portalEl = document.getElementById('portal');
+        if (portalEl) {
+          portalEl.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'center' });
+        } else if (savedScrollYRef.current > 0) {
+          window.scrollTo({
+            top: savedScrollYRef.current,
+            behavior: 'instant' as ScrollBehavior,
+          });
+        }
+      });
+    }
+  }, [transition]);
+
+  const handleTransitionComplete = useCallback(() => {
+    setTransition(null);
+  }, []);
+
+  return (
+    <>
+      {activeView === 'home' ? (
+        <HomePage
+          onBreachPortal={handleBreachPortal}
+          onPrefetchPortal={handlePrefetchMultiverse}
+        />
+      ) : (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 bg-[#020409] flex items-center justify-center">
+              <span className="font-['Space_Mono'] text-xs uppercase tracking-[0.28em] text-[#06b6d4]">
+                Synchronizing Multiverse...
+              </span>
+            </div>
+          }
+        >
+          <MultiversePage onReturnHome={handleReturnHome} />
+        </Suspense>
+      )}
+
+      {/* Hyperspace Star-Warp & Event-Horizon Transition */}
+      {transition && (
+        <PortalTransition
+          key={transition.id}
+          direction={transition.direction}
+          onMidpoint={handleTransitionMidpoint}
+          onComplete={handleTransitionComplete}
+        />
+      )}
+    </>
+  );
+}
