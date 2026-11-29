@@ -563,8 +563,8 @@ function createPhotorealisticGalaxyMaterial(
 
         float spiralPhase = wAngle * uArmCount + log(wR + 0.055) * uTightness;
         float armWave = 0.5 + 0.5 * cos(spiralPhase);
-        float armRidge = pow(armWave, 1.85);
-        float subArm = pow(0.5 + 0.5 * cos(spiralPhase * 2.0 + 1.1), 2.4) * 0.45;
+        float armRidge = pow(max(armWave, 0.0001), 1.85);
+        float subArm = pow(max(0.5 + 0.5 * cos(spiralPhase * 2.0 + 1.1), 0.0001), 2.4) * 0.45;
 
         // Smooth organic filamentary structure along arms
         float clump = fbm(vec2(cos(wAngle) * 3.8, sin(wAngle) * 3.8) * (1.2 + wR * 3.2) + uSeed);
@@ -579,7 +579,7 @@ function createPhotorealisticGalaxyMaterial(
         float diskEnvelope = exp(-r * 2.55) * (1.0 - smoothstep(0.68, 1.0, r));
 
         // DARK VEINED INTERSTELLAR DUST LANES cutting sharply across near side & trailing arm edge!
-        float dustWave = pow(0.5 + 0.5 * cos(spiralPhase - 0.85), 2.6);
+        float dustWave = pow(max(0.5 + 0.5 * cos(spiralPhase - 0.85), 0.0001), 2.6);
         float dustFbm = fbm(wp * 10.5 + vec2(uSeed * 1.4, -3.2));
         float nearSideBoost = smoothstep(-0.35, 0.45, -diskP.y + uAsym);
         float edgeBand = uEdgeOn * exp(-pow(p.y * 14.0 + (dustFbm - 0.5) * 1.4, 2.0));
@@ -738,11 +738,11 @@ function createVeilRemnantMaterial(innerHex: number, outerHex: number): THREE.Sh
 
       void main() {
         float ndv = abs(dot(normalize(vNormal), normalize(vViewDir)));
-        float rim = pow(1.0 - ndv, 3.0);
+        float rim = pow(max(1.0 - ndv, 0.0001), 3.0);
         float n1 = noise3(vPos * 6.5 + vec3(uTime * 0.04, 0.0, 1.4));
         float n2 = noise3(vPos * 14.0 - vec3(1.1, uTime * 0.05, 0.0));
         // Thin lace-like shockwave filaments (like the Veil Nebula)
-        float lace = pow(1.0 - abs(n1 * 2.0 - 1.0), 2.5) * 0.7 + pow(1.0 - abs(n2 * 2.0 - 1.0), 3.0) * 0.5;
+        float lace = pow(max(1.0 - abs(n1 * 2.0 - 1.0), 0.0001), 2.5) * 0.7 + pow(max(1.0 - abs(n2 * 2.0 - 1.0), 0.0001), 3.0) * 0.5;
 
         vec3 col = mix(uInner, uOuter, rim);
         float alpha = clamp(rim * lace * 0.95 * uReveal, 0.0, 0.78);
@@ -784,7 +784,7 @@ function createCometPlumeMaterial(ionHex: number, dustHex: number): THREE.Shader
         float comaHalo = exp(-dot(d, d) * 58.0) * 0.45;
 
         float tx = clamp(d.x / 0.84, 0.0, 1.0);
-        float maskTail = smoothstep(-0.02, 0.06, d.x) * pow(1.0 - tx, 1.8);
+        float maskTail = smoothstep(-0.02, 0.06, d.x) * pow(max(1.0 - tx, 0.0001), 1.8);
 
         // Straight crisp blue/tinted ion tail
         float ionWidth = 0.014 + tx * 0.055;

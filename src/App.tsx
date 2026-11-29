@@ -6,6 +6,7 @@
 import { lazy, Suspense, useState, useCallback, useEffect, useRef } from 'react';
 import HomePage from './pages/HomePage';
 import { PortalTransition, PortalTransitionDirection } from './components/PortalTransition';
+import { detectIOSDevice } from './utils/webglCompat';
 
 const loadMultiversePage = () => import('./pages/MultiversePage');
 const MultiversePage = lazy(loadMultiversePage);
@@ -35,7 +36,9 @@ export default function App() {
     if (prefetchedRef.current) return;
     prefetchedRef.current = true;
     void loadMultiversePage();
-    void import('./three/proceduralTextures').then((m) => m.prewarmCosmicTextures());
+    if (!detectIOSDevice()) {
+      void import('./three/proceduralTextures').then((m) => m.prewarmCosmicTextures());
+    }
   }, []);
 
   // Warm up Multiverse JS chunk & procedural textures gently when browser is idle on HomePage

@@ -113,12 +113,14 @@ function createPlasmaLightningShader(
 
       void main() {
         vec3 viewDir = normalize(cameraPosition - vWorldPos);
-        float ndotv = abs(dot(viewDir, normalize(vNormal)));
+        float normLen = length(vNormal);
+        vec3 safeNormal = normLen > 0.0001 ? vNormal / normLen : vec3(0.0, 0.0, 1.0);
+        float ndotv = abs(dot(viewDir, safeNormal));
 
         // Smooth Gaussian cross-section: zero hard cylindrical rim, pure volumetric gas falloff
         float softEdgeMask = smoothstep(0.0, 0.52, ndotv);
-        float coreBeam = pow(ndotv, 2.2);
-        float gasAura = pow(ndotv, 0.9) * softEdgeMask;
+        float coreBeam = pow(max(ndotv, 0.0001), 2.2);
+        float gasAura = pow(max(ndotv, 0.0001), 0.9) * softEdgeMask;
 
         // Domain-warped multi-layer plasma turbulence
         vec2 warpUv = vec2(vUv.x * 0.85 - uTime * 0.035, vUv.y * 1.5);
@@ -133,7 +135,7 @@ function createPlasmaLightningShader(
         float plasmaDensity = density1 * 0.65 + density2 * 0.55;
 
         // Sharp undulating lightning ridge inside the gas cloud
-        float lightningRidge = pow(clamp(plasmaDensity, 0.0, 1.0), 2.4) * coreBeam;
+        float lightningRidge = pow(clamp(plasmaDensity, 0.0001, 1.0), 2.4) * coreBeam;
 
         float uNorm = clamp(vUv.x / 3.0, 0.0, 1.0);
         float endFade = smoothstep(0.0, 0.09, uNorm) * smoothstep(1.0, 0.91, uNorm);

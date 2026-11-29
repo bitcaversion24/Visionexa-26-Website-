@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -96,7 +96,7 @@ function evalQuadraticBezier(
   return out;
 }
 
-export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
+export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
   config,
   activeUniverseIndex,
   travelTrigger,
@@ -110,9 +110,12 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
   onOverviewReturned,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const [webglError, setWebglError] = useState(false);
 
   const configRef = useRef<SimulationConfig>(config);
   configRef.current = config;
+
+  const pendingUniverseOnInitRef = useRef<number | null>(null);
 
   const callbacksRef = useRef({
     onFpsUpdate,
@@ -145,7 +148,11 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
 
   useEffect(() => {
     if (travelTrigger === 0) return;
-    sceneApiRef.current?.travelToUniverse(activeUniverseIndex);
+    if (sceneApiRef.current) {
+      sceneApiRef.current.travelToUniverse(activeUniverseIndex);
+    } else {
+      pendingUniverseOnInitRef.current = activeUniverseIndex;
+    }
   }, [activeUniverseIndex, travelTrigger]);
 
   useEffect(() => {
@@ -164,63 +171,91 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
     const isCoarsePointer = isCoarseViewport;
     const evictInactiveRealms = isSoftwareGl || isIOS;
 
-    // 2. Renderer initialization with device-adaptive pixel ratio
-    const getAdaptivePixelRatio = () => {
-      if (isSoftwareGl) return 1;
-      const dpr = window.devicePixelRatio || 1;
-      return isIOS ? Math.min(dpr, 1.25) : Math.min(dpr, 1.5);
-    };
+    let isDisposed = false;
+    let initTimerId = 0;
+    let initRafId = 0;
+    let cleanupScene: (() => void) | null = null;
 
-    const getViewportSize = () => ({
-      w: Math.max(1, container.clientWidth || window.innerWidth),
-      h: Math.max(1, container.clientHeight || window.innerHeight),
-    });
+    const startEngine = () => {
+      if (isDisposed || !container) return;
 
-    const initialSize = getViewportSize();
-    let lastW = initialSize.w;
-    let lastH = initialSize.h;
-    let lastDpr = getAdaptivePixelRatio();
+      // 2. Renderer initialization with device-adaptive pixel ratio
+      const getAdaptivePixelRatio = () => {
+        if (isSoftwareGl) return 1;
+        const dpr = window.devicePixelRatio || 1;
+        return isIOS ? Math.min(dpr, 1.25) : Math.min(dpr, 1.5);
+      };
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl && !isIOS,
-      powerPreference: isIOS ? 'default' : 'high-performance',
-      preserveDrawingBuffer: isIOS,
-      stencil: false,
-      depth: true,
-    });
-    const canUseBloom =
-      !isSoftwareGl &&
-      (!isIOS ||
-        (renderer.capabilities.isWebGL2 &&
-          (renderer.extensions.has('EXT_color_buffer_half_float') ||
-            renderer.extensions.has('EXT_color_buffer_float'))));
-    const disableComposer = !canUseBloom;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = disableComposer ? 0.84 : 0.68;
-    renderer.setClearColor(0x06040d, 1);
-    renderer.setPixelRatio(lastDpr);
-    renderer.setSize(lastW, lastH);
-    renderer.shadowMap.enabled = false;
+      const getViewportSize = () => ({
+        w: Math.max(1, container.clientWidth || window.innerWidth),
+        h: Math.max(1, container.clientHeight || window.innerHeight),
+      });
 
-    const canvas = renderer.domElement;
-    canvas.style.display = 'block';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.cursor = 'grab';
-    canvas.style.touchAction = 'none';
-    container.appendChild(canvas);
+      const initialSize = getViewportSize();
+      let lastW = initialSize.w;
+      let lastH = initialSize.h;
+      let lastDpr = getAdaptivePixelRatio();
 
-    // 3. Scene & Studio RoomEnvironment + Deep Cosmic Violet-Charcoal Fog
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x06040d);
-    scene.fog = new THREE.FogExp2(0x06040d, 0.0022);
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: !isSoftwareGl && !isIOS,
+          powerPreference: isIOS ? 'default' : 'high-performance',
+          preserveDrawingBuffer: false,
+          stencil: false,
+          depth: true,
+        });
+      } catch {
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: false,
+            powerPreference: 'default',
+            stencil: false,
+            depth: true,
+          });
+        } catch {
+          setWebglError(true);
+          return;
+        }
+      }
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envTarget.texture;
-    scene.environmentIntensity = 0.45;
-    pmremGenerator.dispose();
+      // On iOS WebKit, EffectComposer + UnrealBloomPass allocates 13 HalfFloat FBOs
+      // and executes 12 full/half-res passes per frame, overflowing Metal GPU tile memory
+      // and causing context loss / black flickering. Single-pass rendering with compensated
+      // exposure and baked sprite halos preserves the identical visual look reliably on iOS.
+      const disableComposer = isSoftwareGl || isIOS;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = disableComposer ? 0.84 : 0.68;
+      renderer.setClearColor(0x06040d, 1);
+      renderer.setPixelRatio(lastDpr);
+      renderer.setSize(lastW, lastH);
+      renderer.shadowMap.enabled = false;
+
+      const canvas = renderer.domElement;
+      canvas.style.display = 'block';
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.cursor = 'grab';
+      canvas.style.touchAction = 'none';
+      canvas.style.transform = 'translate3d(0, 0, 0)';
+      canvas.style.webkitBackfaceVisibility = 'hidden';
+      canvas.style.backfaceVisibility = 'hidden';
+      container.appendChild(canvas);
+
+      // 3. Scene & Studio RoomEnvironment + Deep Cosmic Violet-Charcoal Fog
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x06040d);
+      scene.fog = new THREE.FogExp2(0x06040d, 0.0022);
+
+      let envTarget: THREE.WebGLRenderTarget | null = null;
+      if (!isIOS) {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+        scene.environment = envTarget.texture;
+        scene.environmentIntensity = 0.45;
+        pmremGenerator.dispose();
+      }
 
     // 4. Camera & OrbitControls (Aspect-aware framing across mobile portrait, tablet, desktop & ultrawide)
     const initialPreset = CAMERA_PRESETS[0];
@@ -308,7 +343,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
     }
 
     // 6. Lighting Rig
-    const hemiLight = new THREE.HemisphereLight(0x5eead4, 0x1e1035, 0.65);
+    const hemiLight = new THREE.HemisphereLight(0x5eead4, 0x1e1035, isIOS ? 0.85 : 0.65);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfef3c7, 0.9);
@@ -332,7 +367,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
     scene.add(coreLight3);
 
     // 7. Generate Procedural Textures & Build 3D Multiverse + 7 Interior Universes
-    const textures = generateCosmicTextureLibrary(renderer);
+    const textures = generateCosmicTextureLibrary(renderer, isIOS || isSoftwareGl);
     const galaxiesSys = createGalaxiesSystem(GALAXY_NODES, textures, isSoftwareGl);
     const filamentsSys = createCosmicFilamentsSystem(
       GALAXY_NODES,
@@ -578,7 +613,13 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       if (!container || isDisposed) return;
       const { w, h } = getViewportSize();
       const nextDpr = getAdaptivePixelRatio();
-      if (!force && w === lastW && h === lastH && nextDpr === lastDpr) return;
+      if (!force) {
+        const dw = Math.abs(w - lastW);
+        const dh = Math.abs(h - lastH);
+        if (isIOS ? dw < 2 && dh < 2 && nextDpr === lastDpr : dw === 0 && dh === 0 && nextDpr === lastDpr) {
+          return;
+        }
+      }
 
       lastW = w;
       lastH = h;
@@ -630,7 +671,6 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
     canvas.addEventListener('webglcontextlost', handleContextLost, false);
     canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
 
-    let isDisposed = false;
     let isTabHidden = typeof document !== 'undefined' && document.hidden;
 
     const handleVisibilityChange = () => {
@@ -731,7 +771,12 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       let targetBloom = isInteriorLit ? 0.22 : 0.24 * cfg.bloomIntensity;
 
       // In deep-space astrophotography mode, keep ambient minimal so dark dust lanes & black void maintain rich photographic contrast
-      hemiLight.intensity = THREE.MathUtils.damp(hemiLight.intensity, isInteriorLit ? 0.14 : 0.65, 4.0, delta);
+      hemiLight.intensity = THREE.MathUtils.damp(
+        hemiLight.intensity,
+        isInteriorLit ? 0.14 : isIOS ? 0.85 : 0.65,
+        4.0,
+        delta
+      );
       keyLight.intensity = THREE.MathUtils.damp(keyLight.intensity, isInteriorLit ? 0.0 : 0.9, 4.0, delta);
       rimLight.intensity = THREE.MathUtils.damp(rimLight.intensity, isInteriorLit ? 0.0 : 0.72, 4.0, delta);
       coreLight1.intensity = THREE.MathUtils.damp(coreLight1.intensity, isInteriorLit ? 0.0 : 7.5, 4.0, delta);
@@ -1271,7 +1316,8 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       totalTraveledLy += instSpeedLy * delta;
 
       telemetryAccumTime += rawDelta;
-      if (!hasEmittedInitialTelemetry || telemetryAccumTime >= 0.12) {
+      const telemetryInterval = isIOS ? 0.28 : 0.12;
+      if (!hasEmittedInitialTelemetry || telemetryAccumTime >= telemetryInterval) {
         hasEmittedInitialTelemetry = true;
         telemetryAccumTime = 0;
         const coordScale = isInteriorLit ? 1.85 : 4.2;
@@ -1310,10 +1356,18 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       }
     }
 
-    renderImmediate();
+    if (pendingUniverseOnInitRef.current !== null) {
+      const queuedIdx = pendingUniverseOnInitRef.current;
+      pendingUniverseOnInitRef.current = null;
+      travelToUniverse(queuedIdx);
+    }
+
+    if (!isIOS) {
+      renderImmediate();
+    }
     frameId = requestAnimationFrame(tick);
 
-    return () => {
+    cleanupScene = () => {
       isDisposed = true;
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
@@ -1335,17 +1389,53 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       interiorSys.dispose();
       warpTunnelSys.dispose();
       textures.dispose();
-      envTarget.dispose();
+      envTarget?.dispose();
       disposeWebGLRenderer(renderer, container);
+      sceneApiRef.current = null;
+    };
+  };
+
+    if (isIOS) {
+      // Allow HomePage WebGL contexts to finish releasing GPU memory and React to paint first frame cleanly
+      initTimerId = window.setTimeout(() => {
+        if (!isDisposed) {
+          initRafId = requestAnimationFrame(startEngine);
+        }
+      }, 90);
+    } else {
+      startEngine();
+    }
+
+    return () => {
+      isDisposed = true;
+      clearTimeout(initTimerId);
+      cancelAnimationFrame(initRafId);
+      cleanupScene?.();
     };
   }, []);
+
+  if (webglError) {
+    return (
+      <div
+        className="relative flex items-center justify-center w-full h-full overflow-hidden bg-[#020409] text-white/80 font-['Space_Mono'] text-xs tracking-wider px-6 text-center"
+        aria-label="3D Cosmic Web Unavailable"
+      >
+        WebGL graphics memory was temporarily exhausted. Reload or return home to retry.
+      </div>
+    );
+  }
 
   return (
     <div
       ref={mountRef}
       className="relative w-full h-full overflow-hidden bg-[#020409]"
+      style={{
+        transform: 'translate3d(0, 0, 0)',
+        WebkitBackfaceVisibility: 'hidden',
+        backfaceVisibility: 'hidden',
+      }}
       aria-label="Interactive 3D Cosmic Web Viewport"
     />
   );
-};
+});
 

@@ -4,7 +4,7 @@ let cachedSoftwareGl: boolean | null = null;
 
 export function detectSoftwareWebGL(): boolean {
   if (cachedSoftwareGl !== null) return cachedSoftwareGl;
-  if (typeof document === 'undefined') {
+  if (typeof document === 'undefined' || detectIOSDevice()) {
     cachedSoftwareGl = false;
     return false;
   }

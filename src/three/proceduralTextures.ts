@@ -599,10 +599,18 @@ export function prewarmCosmicTextures(): void {
 }
 
 export function generateCosmicTextureLibrary(
-  renderer: THREE.WebGLRenderer
+  renderer: THREE.WebGLRenderer,
+  lowMemoryMode = false
 ): interfaceTextureSet {
   const raw = getOrBuildRawCosmicAssets();
-  const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const maxAnisotropy = Math.min(lowMemoryMode ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
+  const configureCanvasTex = (tex: THREE.CanvasTexture) => {
+    if (lowMemoryMode) {
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+    }
+    return tex;
+  };
   const types: GalaxySpectralType[] = [
     'violet-spiral',
     'golden-core',
@@ -614,11 +622,11 @@ export function generateCosmicTextureLibrary(
 
   types.forEach((t) => {
     const g = raw.galaxies[t];
-    const albedo = new THREE.CanvasTexture(g.albedoCanvas);
+    const albedo = configureCanvasTex(new THREE.CanvasTexture(g.albedoCanvas));
     albedo.colorSpace = THREE.SRGBColorSpace;
     albedo.anisotropy = maxAnisotropy;
 
-    const dust = new THREE.CanvasTexture(g.dustCanvas);
+    const dust = configureCanvasTex(new THREE.CanvasTexture(g.dustCanvas));
     dust.colorSpace = THREE.SRGBColorSpace;
     dust.anisotropy = maxAnisotropy;
 
@@ -650,13 +658,13 @@ export function generateCosmicTextureLibrary(
     };
   });
 
-  const filamentMap = new THREE.CanvasTexture(raw.filamentCanvas);
+  const filamentMap = configureCanvasTex(new THREE.CanvasTexture(raw.filamentCanvas));
   filamentMap.colorSpace = THREE.SRGBColorSpace;
   filamentMap.wrapS = THREE.RepeatWrapping;
   filamentMap.wrapT = THREE.RepeatWrapping;
   filamentMap.anisotropy = maxAnisotropy;
 
-  const filamentAlphaMap = new THREE.CanvasTexture(raw.filamentAlphaCanvas);
+  const filamentAlphaMap = configureCanvasTex(new THREE.CanvasTexture(raw.filamentAlphaCanvas));
   filamentAlphaMap.wrapS = THREE.RepeatWrapping;
   filamentAlphaMap.wrapT = THREE.RepeatWrapping;
   filamentAlphaMap.anisotropy = maxAnisotropy;
@@ -671,17 +679,17 @@ export function generateCosmicTextureLibrary(
   filamentNormalMap.wrapT = THREE.RepeatWrapping;
   filamentNormalMap.needsUpdate = true;
 
-  const diffractionFlare = new THREE.CanvasTexture(raw.diffractionFlareCanvas);
+  const diffractionFlare = configureCanvasTex(new THREE.CanvasTexture(raw.diffractionFlareCanvas));
   diffractionFlare.colorSpace = THREE.SRGBColorSpace;
   diffractionFlare.anisotropy = maxAnisotropy;
 
-  const softGlowSprite = new THREE.CanvasTexture(raw.softGlowCanvas);
+  const softGlowSprite = configureCanvasTex(new THREE.CanvasTexture(raw.softGlowCanvas));
   softGlowSprite.colorSpace = THREE.SRGBColorSpace;
 
-  const starPointSprite = new THREE.CanvasTexture(raw.starPointCanvas);
+  const starPointSprite = configureCanvasTex(new THREE.CanvasTexture(raw.starPointCanvas));
   starPointSprite.colorSpace = THREE.SRGBColorSpace;
 
-  const nebulaCloudSprite = new THREE.CanvasTexture(raw.nebulaCloudCanvas);
+  const nebulaCloudSprite = configureCanvasTex(new THREE.CanvasTexture(raw.nebulaCloudCanvas));
   nebulaCloudSprite.colorSpace = THREE.SRGBColorSpace;
 
   const dispose = () => {
