@@ -2,6 +2,11 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {
+  detectIOSDevice,
+  detectSoftwareWebGL,
+  disposeWebGLRenderer,
+} from '../../utils/webglCompat';
 
 export default function VisionexaLogo3D() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -10,15 +15,8 @@ export default function VisionexaLogo3D() {
     const host = hostRef.current;
     if (!host) return;
 
-    const isSoftwareGl = (() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
+    const isSoftwareGl = detectSoftwareWebGL();
+    const isIOS = detectIOSDevice();
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -30,12 +28,12 @@ export default function VisionexaLogo3D() {
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
+      antialias: !isSoftwareGl && !isIOS,
+      powerPreference: isIOS ? 'default' : 'high-performance',
     });
-    renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
-    );
+    const getDpr = () =>
+      isSoftwareGl ? 1 : isIOS ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(getDpr());
     renderer.setSize(host.clientWidth || 180, host.clientHeight || 150);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,10 +96,19 @@ export default function VisionexaLogo3D() {
       }
     );
 
+    let lastW = host.clientWidth || 180;
+    let lastH = host.clientHeight || 150;
+    let lastDpr = getDpr();
     const resize = () => {
       if (!host || disposed) return;
-      const width = Math.max(1, host.clientWidth);
-      const height = Math.max(1, host.clientHeight);
+      const width = Math.max(1, host.clientWidth || lastW);
+      const height = Math.max(1, host.clientHeight || lastH);
+      const dpr = getDpr();
+      if (width === lastW && height === lastH && dpr === lastDpr) return;
+      lastW = width;
+      lastH = height;
+      lastDpr = dpr;
+      renderer.setPixelRatio(dpr);
       renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -109,7 +116,6 @@ export default function VisionexaLogo3D() {
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(host);
-    resize();
 
     let rafId = 0;
     let timeoutId = 0;
@@ -208,8 +214,7 @@ export default function VisionexaLogo3D() {
         }
       });
       envTarget.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
+      disposeWebGLRenderer(renderer, host);
     };
   }, []);
 

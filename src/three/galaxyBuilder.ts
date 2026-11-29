@@ -52,9 +52,9 @@ function createVolumetricSpiralGeometry(
   arms: number,
   tightness: number,
   primaryHex: number,
-  secondaryHex: number
+  secondaryHex: number,
+  starCount = 720
 ): THREE.BufferGeometry {
-  const starCount = 720;
   const positions = new Float32Array(starCount * 3);
   const colors = new Float32Array(starCount * 3);
 
@@ -103,7 +103,8 @@ function createVolumetricSpiralGeometry(
 export function createGalaxiesSystem(
   nodes: GalaxyNodeData[],
   textures: interfaceTextureSet,
-  _isSoftwareGl: boolean
+  _isSoftwareGl: boolean,
+  _lowPowerMode = false
 ) {
   const container = new THREE.Group();
   const handles: GalaxyInstanceHandle[] = [];
@@ -129,11 +130,12 @@ export function createGalaxiesSystem(
   const proxyGeo = new THREE.SphereGeometry(1.15, 10, 10);
   const invisibleMat = trackMat(new THREE.MeshBasicMaterial({ visible: false }));
 
+  const spiralStarCount = 720;
   const starCloudGeos: Record<GalaxySpectralType, THREE.BufferGeometry> = {
-    'violet-spiral': createVolumetricSpiralGeometry(2, 3.45, 0xfef3c7, 0xe9d5ff),
-    'golden-core': createVolumetricSpiralGeometry(2, 3.25, 0xffffff, 0xfde68a),
-    'sapphire-disc': createVolumetricSpiralGeometry(2, 3.6, 0xf8fafc, 0xcbd5e1),
-    'rose-elliptical': createVolumetricSpiralGeometry(2, 2.85, 0xffedd5, 0xe2e8f0),
+    'violet-spiral': createVolumetricSpiralGeometry(2, 3.45, 0xfef3c7, 0xe9d5ff, spiralStarCount),
+    'golden-core': createVolumetricSpiralGeometry(2, 3.25, 0xffffff, 0xfde68a, spiralStarCount),
+    'sapphire-disc': createVolumetricSpiralGeometry(2, 3.6, 0xf8fafc, 0xcbd5e1, spiralStarCount),
+    'rose-elliptical': createVolumetricSpiralGeometry(2, 2.85, 0xffedd5, 0xe2e8f0, spiralStarCount),
   };
   Object.values(starCloudGeos).forEach((g) => customGeometries.push(g));
 
@@ -351,7 +353,7 @@ export function createGalaxiesSystem(
     secondaryArmDisc.renderOrder = 2;
     rootGroup.add(secondaryArmDisc);
 
-    // Part 4: 720-Star 3D Volumetric Logarithmic Spiral & Globular Halo Cloud
+    // Part 4: Volumetric Logarithmic Spiral & Globular Halo Cloud
     const volumetricStarCloud = new THREE.Points(
       starCloudGeos[node.type],
       getStarCloudMat(node.scale)
@@ -372,8 +374,9 @@ export function createGalaxiesSystem(
     // Part 8: Soft Volumetric Globular Cluster Satellites
     const satelliteKnots = new THREE.Group();
     const tintKnotMat = knotTintMatByType[node.type];
-    for (let k = 0; k < 4; k++) {
-      const angle = (k / 4) * Math.PI * 2 + idx * 0.7;
+    const knotCount = 4;
+    for (let k = 0; k < knotCount; k++) {
+      const angle = (k / Math.max(1, knotCount)) * Math.PI * 2 + idx * 0.7;
       const dist = 0.38 + (k % 3) * 0.16;
       const knotSprite = new THREE.Sprite(k % 2 === 0 ? knotWarmSpriteMat : tintKnotMat);
       knotSprite.position.set(

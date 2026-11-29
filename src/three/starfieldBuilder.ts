@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { interfaceTextureSet } from './proceduralTextures';
 
-export function createDeepSpaceStarfield(textures: interfaceTextureSet) {
+export function createDeepSpaceStarfield(
+  textures: interfaceTextureSet,
+  _lowPowerMode = false
+) {
   const container = new THREE.Group();
 
-  // Layer 1: 6,500 Crisp Pinpoint Field Stars (White, Warm Cream-Gold, Pale Aqua, Soft Lavender)
+  // Layer 1: Crisp Pinpoint Field Stars (White, Warm Cream-Gold, Pale Aqua, Soft Lavender)
   const starCount = 6500;
   const starGeo = new THREE.BufferGeometry();
   const positions = new Float32Array(starCount * 3);

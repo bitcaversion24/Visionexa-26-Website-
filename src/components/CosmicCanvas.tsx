@@ -2,6 +2,11 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { CosmicFilter } from '../data/epochs';
 import { createCinematicPlasmaCore } from './plasmaCore';
+import {
+  detectIOSDevice,
+  detectSoftwareWebGL,
+  disposeWebGLRenderer,
+} from '../utils/webglCompat';
 
 interface CosmicCanvasProps {
   scrollRef: React.MutableRefObject<number>;
@@ -25,23 +30,15 @@ export default function CosmicCanvas({
     const container = mountRef.current;
     if (!container) return;
 
-    const isSoftwareGl = (() => {
-      const probe = document.createElement('canvas');
-      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
+    const isSoftwareGl = detectSoftwareWebGL();
+    const isIOS = detectIOSDevice();
 
     const isCoarsePointer =
       typeof window !== 'undefined' &&
       window.matchMedia('(pointer: coarse)').matches;
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    const maxDpr = isSoftwareGl ? 1 : isCoarsePointer ? 1.25 : 1.5;
+    const maxDpr = isSoftwareGl ? 1 : isIOS || isCoarsePointer ? 1.25 : 1.5;
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     const preExpBgColor = new THREE.Color(0x020204);
@@ -57,8 +54,8 @@ export default function CosmicCanvas({
     camera.position.set(0, 0, 14);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
+      antialias: !isSoftwareGl && !isIOS,
+      powerPreference: isIOS ? 'default' : 'high-performance',
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -76,7 +73,7 @@ export default function CosmicCanvas({
     //      lower galactic band, upper-left blue star cluster, warm orange-red star,
     //      dark dust rift, and razor-sharp pinpoint star aesthetic.
     // =========================================================================
-    const lowTier = isSoftwareGl || isCoarsePointer;
+    const lowTier = isSoftwareGl || isIOS || isCoarsePointer;
     const preExpStarCount = lowTier ? 1400 : 2400;
     const bgStarCount = lowTier ? 7500 : 14000;
     const bgStarGeo = new THREE.BufferGeometry();
@@ -3205,10 +3202,7 @@ export default function CosmicCanvas({
       renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
       disposables.forEach((d) => d.dispose());
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
+      disposeWebGLRenderer(renderer, container);
     };
   }, [scrollRef, detonationPulseRef]);
 

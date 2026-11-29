@@ -158,6 +158,7 @@ function createPlasmaLightningShader(
  * Renders thousands of closely-packed blue, red, and white stars that form the 3D neural branches.
  */
 function createBranchShinyStarShader(): THREE.ShaderMaterial {
+  const maxPointSize = '17.5';
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -187,7 +188,7 @@ function createBranchShinyStarShader(): THREE.ShaderMaterial {
 
         // Luminous pinpoint size scaled for 0.9999 intensity
         float ptSize = aSize * (0.90 + 0.38 * glint) * (142.0 / dist);
-        gl_PointSize = clamp(ptSize, 2.2, 17.5);
+        gl_PointSize = clamp(ptSize, 2.0, ${maxPointSize});
 
         gl_Position = projectionMatrix * mvPosition;
       }
@@ -230,7 +231,8 @@ function createBranchShinyStarShader(): THREE.ShaderMaterial {
 export function createCosmicFilamentsSystem(
   nodes: GalaxyNodeData[],
   connections: FilamentConnection[],
-  textures: interfaceTextureSet
+  textures: interfaceTextureSet,
+  _lowPowerMode = false
 ) {
   const container = new THREE.Group();
   const nodeMap = new Map<string, GalaxyNodeData>();
@@ -481,13 +483,14 @@ export function createCosmicFilamentsSystem(
   });
 
   // Luminous Plasma Hub Glows + Dense Star-Branch Root Clusters at EVERY Universe Node
+  const rootClusterCount = 22;
   nodes.forEach((n, m) => {
     hubGlowPositions.push(n.position[0], n.position[1], n.position[2]);
     const hubCol = m % 2 === 0 ? cWhiteViolet : m % 3 === 0 ? cMintCyan : cAmethyst;
     hubGlowColors.push(hubCol.r, hubCol.g, hubCol.b);
 
     _spinePoint.set(n.position[0], n.position[1], n.position[2]);
-    for (let j = 0; j < 22; j++) {
+    for (let j = 0; j < rootClusterCount; j++) {
       pushBranchShinyStar(_spinePoint, _up, _altUp, 1.45, 1.18, m * 7 + j);
     }
   });
@@ -521,7 +524,8 @@ export function createCosmicFilamentsSystem(
     }
   }
 
-  for (let i = 0; i < 180; i++) {
+  const outerMicroCount = 180;
+  for (let i = 0; i < outerMicroCount; i++) {
     const u1 = rand();
     const u2 = rand();
     const r = 92.0 + rand() * 95.0;

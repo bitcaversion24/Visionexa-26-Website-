@@ -21,11 +21,14 @@ import { generateCosmicTextureLibrary } from '../three/proceduralTextures';
 import { createGalaxiesSystem, GalaxyInstanceHandle } from '../three/galaxyBuilder';
 import { createCosmicFilamentsSystem } from '../three/filamentBuilder';
 import { createDeepSpaceStarfield } from '../three/starfieldBuilder';
-import {
-  createInteriorUniversesSystem,
-  getUniverseSpaceCameraSetup,
-} from '../three/interiorUniverseBuilder';
+import { createInteriorUniversesSystem, getUniverseSpaceCameraSetup } from '../three/interiorUniverseBuilder';
 import { createWarpTunnelSystem, WarpTunnelParams } from '../three/warpTunnelBuilder';
+import {
+  detectIOSDevice,
+  detectSoftwareWebGL,
+  disposeWebGLRenderer,
+  isCoarseViewport,
+} from '../utils/webglCompat';
 
 export type TravelStage =
   | 'overview'
@@ -155,39 +158,50 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    // 1. Software WebGL detection from GPU renderer string
-    const isSoftwareGl = (() => {
-      const probeCanvas = document.createElement('canvas');
-      const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
+    // 1. Software WebGL & iOS capability detection
+    const isSoftwareGl = detectSoftwareWebGL();
+    const isIOS = detectIOSDevice();
+    const isCoarsePointer = isCoarseViewport;
+    const evictInactiveRealms = isSoftwareGl || isIOS;
 
     // 2. Renderer initialization with device-adaptive pixel ratio
-    const isCoarsePointer = () =>
-      window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 768;
-
     const getAdaptivePixelRatio = () => {
       if (isSoftwareGl) return 1;
       const dpr = window.devicePixelRatio || 1;
-      return isCoarsePointer() ? Math.min(dpr, 1.25) : Math.min(dpr, 1.5);
+      return isIOS ? Math.min(dpr, 1.25) : Math.min(dpr, 1.5);
     };
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl,
-      powerPreference: 'high-performance',
+    const getViewportSize = () => ({
+      w: Math.max(1, container.clientWidth || window.innerWidth),
+      h: Math.max(1, container.clientHeight || window.innerHeight),
     });
+
+    const initialSize = getViewportSize();
+    let lastW = initialSize.w;
+    let lastH = initialSize.h;
+    let lastDpr = getAdaptivePixelRatio();
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isSoftwareGl && !isIOS,
+      powerPreference: isIOS ? 'default' : 'high-performance',
+      preserveDrawingBuffer: isIOS,
+      stencil: false,
+      depth: true,
+    });
+    const canUseBloom =
+      !isSoftwareGl &&
+      (!isIOS ||
+        (renderer.capabilities.isWebGL2 &&
+          (renderer.extensions.has('EXT_color_buffer_half_float') ||
+            renderer.extensions.has('EXT_color_buffer_float'))));
+    const disableComposer = !canUseBloom;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.68;
-    renderer.setPixelRatio(getAdaptivePixelRatio());
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMappingExposure = disableComposer ? 0.84 : 0.68;
+    renderer.setClearColor(0x06040d, 1);
+    renderer.setPixelRatio(lastDpr);
+    renderer.setSize(lastW, lastH);
+    renderer.shadowMap.enabled = false;
 
     const canvas = renderer.domElement;
     canvas.style.display = 'block';
@@ -228,10 +242,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       return fov;
     };
 
-    let responsiveOverviewFov = computeResponsiveOverview(
-      container.clientWidth,
-      container.clientHeight
-    );
+    let responsiveOverviewFov = computeResponsiveOverview(lastW, lastH);
 
     // Stage 3 & 4: Glide through each universe's deep space (scattered galaxies, stars, nebulae, quasars, asteroids) -> central wormhole at (0, 0, 0)
     const insideApproachStartPos = new THREE.Vector3(34.0, 24.0, 168.0);
@@ -247,7 +258,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
 
     const camera = new THREE.PerspectiveCamera(
       responsiveOverviewFov,
-      container.clientWidth / Math.max(1, container.clientHeight),
+      lastW / Math.max(1, lastH),
       0.1,
       2000
     );
@@ -276,19 +287,16 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
     controls.addEventListener('start', handleControlStart);
     controls.addEventListener('end', handleControlEnd);
 
-    // 5. HDR Post-Processing Pipeline (Hardware GPUs)
+    // 5. HDR Post-Processing Pipeline (Hardware GPUs supporting HalfFloat/Float FBOs)
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
-    if (!isSoftwareGl) {
+    if (!disableComposer) {
       composer = new EffectComposer(renderer);
       const renderPass = new RenderPass(scene, camera);
       composer.addPass(renderPass);
 
       bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(
-          Math.floor(container.clientWidth / 2),
-          Math.floor(container.clientHeight / 2)
-        ),
+        new THREE.Vector2(Math.floor(lastW / 2), Math.floor(lastH / 2)),
         0.24,
         0.38,
         0.74
@@ -332,8 +340,16 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       textures
     );
     const starfieldSys = createDeepSpaceStarfield(textures);
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const interiorSys = createInteriorUniversesSystem(FEATURED_UNIVERSES, textures, maxAnisotropy);
+    const maxAnisotropy = Math.min(
+      isIOS || isSoftwareGl ? 2 : 8,
+      renderer.capabilities.getMaxAnisotropy()
+    );
+    const interiorSys = createInteriorUniversesSystem(
+      FEATURED_UNIVERSES,
+      textures,
+      maxAnisotropy,
+      evictInactiveRealms
+    );
     const warpTunnelSys = createWarpTunnelSystem(textures);
 
     const multiverseGroup = new THREE.Group();
@@ -544,15 +560,29 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       },
     };
 
-    if (!isSoftwareGl) {
+    if (!isSoftwareGl && !isIOS) {
       renderer.compile(scene, camera);
     }
 
     // 9. Responsive Resize, Orientation & WebGL Context Recovery
-    const handleResize = () => {
-      if (!container) return;
-      const w = Math.max(1, container.clientWidth);
-      const h = Math.max(1, container.clientHeight);
+    const renderImmediate = () => {
+      if (isDisposed || isTabHidden || travelPhase === 'portal') return;
+      if (disableComposer || !composer) {
+        renderer.render(scene, camera);
+      } else {
+        composer.render();
+      }
+    };
+
+    const handleResize = (force = false) => {
+      if (!container || isDisposed) return;
+      const { w, h } = getViewportSize();
+      const nextDpr = getAdaptivePixelRatio();
+      if (!force && w === lastW && h === lastH && nextDpr === lastDpr) return;
+
+      lastW = w;
+      lastH = h;
+      lastDpr = nextDpr;
       responsiveOverviewFov = computeResponsiveOverview(w, h);
       camera.aspect = w / h;
       if (travelPhase === 'overview') {
@@ -567,7 +597,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       }
       camera.updateProjectionMatrix();
       controls.rotateSpeed = isCoarsePointer() ? 0.68 : 0.52;
-      renderer.setPixelRatio(getAdaptivePixelRatio());
+      renderer.setPixelRatio(nextDpr);
       renderer.setSize(w, h);
       if (composer) {
         composer.setSize(w, h);
@@ -575,11 +605,14 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       if (bloomPass) {
         bloomPass.resolution.set(Math.floor(w / 2), Math.floor(h / 2));
       }
+      renderImmediate();
     };
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('orientationchange', handleResize);
+    const onResizeEvent = () => handleResize(false);
+    window.addEventListener('resize', onResizeEvent);
+    window.addEventListener('orientationchange', onResizeEvent);
+    window.visualViewport?.addEventListener('resize', onResizeEvent);
     const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResizeEvent) : null;
     resizeObserver?.observe(container);
 
     const handleContextLost = (ev: Event) => {
@@ -588,7 +621,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       clearTimeout(frameId);
     };
     const handleContextRestored = () => {
-      handleResize();
+      handleResize(true);
       if (!isLoopPaused) {
         clock.getDelta();
         frameId = requestAnimationFrame(tick);
@@ -611,6 +644,17 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    const handlePageShow = (ev: PageTransitionEvent) => {
+      if (!isDisposed && ev.persisted) {
+        handleResize(true);
+        if (!isLoopPaused && !isTabHidden) {
+          clock.getDelta();
+          cancelAnimationFrame(frameId);
+          frameId = requestAnimationFrame(tick);
+        }
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
 
     function afterDraw(cb: () => void) {
       if (isDisposed || isTabHidden) return;
@@ -682,7 +726,8 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       const isInteriorLit =
         (travelPhase === 'entering' && hasSwitchedInterior) ||
         (travelPhase === 'exiting' && !hasSwitchedInterior);
-      let targetExposure = isInteriorLit ? 1.02 : 0.52 + cfg.bloomIntensity * 0.24;
+      const exposureComp = disableComposer ? 1.18 : 1.0;
+      let targetExposure = (isInteriorLit ? 1.02 : 0.52 + cfg.bloomIntensity * 0.24) * exposureComp;
       let targetBloom = isInteriorLit ? 0.22 : 0.24 * cfg.bloomIntensity;
 
       // In deep-space astrophotography mode, keep ambient minimal so dark dust lanes & black void maintain rich photographic contrast
@@ -1245,7 +1290,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
         });
       }
 
-      if (isSoftwareGl || !composer) {
+      if (disableComposer || !composer) {
         renderer.render(scene, camera);
       } else {
         composer.render();
@@ -1265,6 +1310,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       }
     }
 
+    renderImmediate();
     frameId = requestAnimationFrame(tick);
 
     return () => {
@@ -1272,9 +1318,11 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pageshow', handlePageShow);
       resizeObserver?.disconnect();
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('orientationchange', handleResize);
+      window.removeEventListener('resize', onResizeEvent);
+      window.removeEventListener('orientationchange', onResizeEvent);
+      window.visualViewport?.removeEventListener('resize', onResizeEvent);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       controls.removeEventListener('start', handleControlStart);
@@ -1288,10 +1336,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = ({
       warpTunnelSys.dispose();
       textures.dispose();
       envTarget.dispose();
-      renderer.dispose();
-      if (canvas.parentNode) {
-        canvas.parentNode.removeChild(canvas);
-      }
+      disposeWebGLRenderer(renderer, container);
     };
   }, []);
 

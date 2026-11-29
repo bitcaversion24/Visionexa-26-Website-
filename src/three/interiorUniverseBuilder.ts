@@ -478,6 +478,7 @@ function createPhotorealisticGalaxyMaterial(
   seed: number,
   isEdgeOn = false
 ): THREE.ShaderMaterial {
+  const fbmOctaves = 5;
   return new THREE.ShaderMaterial({
     uniforms: {
       uCore: { value: new THREE.Color(scheme.coreHex) },
@@ -532,7 +533,7 @@ function createPhotorealisticGalaxyMaterial(
         float v = 0.0;
         float a = 0.5;
         mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < ${fbmOctaves}; i++) {
           v += a * noise2(p);
           p = rot * p * 2.05 + vec2(4.7, 2.3);
           a *= 0.5;
@@ -903,7 +904,7 @@ function buildPinpointStarfieldAndOpenClusters(
   realm.shaderMaterials.push(starMat);
   realm.disposables.push(starMat);
 
-  // 1. Main 16,000–18,000 3D Pinpoint Volumetric Starfield
+  // 1. Main 3D Pinpoint Volumetric Starfield
   const n = profile.starCount;
   const positions = new Float32Array(n * 3);
   const colors = new Float32Array(n * 3);
@@ -1000,7 +1001,8 @@ function buildPinpointStarfieldAndOpenClusters(
   parent.add(new THREE.Points(starGeo, starMat));
 
   // 2. Authentic Pleiades / Jewel-Box Open Star Clusters (like upper-right & mid-right of Ref Photo 1!)
-  for (let c = 0; c < profile.openClusterCount; c++) {
+  const clusterCount = profile.openClusterCount;
+  for (let c = 0; c < clusterCount; c++) {
     const side = c % 2 === 0 ? 1 : -1;
     const cx = side * (26 + rand() * 48);
     const cy = (rand() - 0.5) * 44;
@@ -1075,7 +1077,8 @@ function buildPhotorealisticGalaxies(
   realm.shaderMaterials.push(starMat);
   realm.disposables.push(starMat);
 
-  for (let i = 0; i < profile.galaxyCount; i++) {
+  const galaxyTotal = profile.galaxyCount;
+  for (let i = 0; i < galaxyTotal; i++) {
     const scheme = profile.galaxySchemes[i % profile.galaxySchemes.length];
     const isEdgeOn = i % 5 === 3;
 
@@ -1117,7 +1120,11 @@ function buildPhotorealisticGalaxies(
       (rand() - 0.5) * 2.4
     );
 
-    const galMat = createPhotorealisticGalaxyMaterial(scheme, 12.7 + i * 7.3, isEdgeOn);
+    const galMat = createPhotorealisticGalaxyMaterial(
+      scheme,
+      12.7 + i * 7.3,
+      isEdgeOn
+    );
     realm.shaderMaterials.push(galMat);
     realm.disposables.push(galMat);
 
@@ -1264,6 +1271,7 @@ function buildDeepSpaceObjects(
 
   // 5. Realistic Dark Carbonaceous & Silicate Space Rocks (Subtle Starlight Rim, Never Neon)
   const af = profile.darkAsteroids;
+  const asteroidCount = af.count;
   const rockGeo = new THREE.DodecahedronGeometry(0.58, 1);
   const posAttr = rockGeo.attributes.position as THREE.BufferAttribute;
   for (let v = 0; v < posAttr.count; v++) {
@@ -1282,13 +1290,13 @@ function buildDeepSpaceObjects(
     flatShading: true,
   });
 
-  const inst = new THREE.InstancedMesh(rockGeo, rockMat, af.count);
+  const inst = new THREE.InstancedMesh(rockGeo, rockMat, asteroidCount);
   const dummy = new THREE.Object3D();
   const baseCol = new THREE.Color(0x2c2b30);
   const paleCol = new THREE.Color(0x52525b);
   const cTmp = new THREE.Color();
 
-  for (let i = 0; i < af.count; i++) {
+  for (let i = 0; i < asteroidCount; i++) {
     let ax = af.center[0] + (rand() - 0.5) * af.spread[0];
     let ay = af.center[1] + (rand() - 0.5) * af.spread[1];
     let az = af.center[2] + (rand() - 0.5) * af.spread[2];
@@ -1349,7 +1357,8 @@ function buildDeepSpaceObjects(
 export function createInteriorUniversesSystem(
   destinations: UniverseDestination[],
   textures: interfaceTextureSet,
-  _maxAnisotropy = 4
+  _maxAnisotropy = 4,
+  evictInactiveRealms = false
 ): InteriorUniversesSystem {
   const container = new THREE.Group();
   container.visible = false;
@@ -1392,10 +1401,10 @@ export function createInteriorUniversesSystem(
     starRim.position.set(-80, -30, -40);
     group.add(starRim);
 
-    // 3. 16,000–18,000 Pinpoint Astrophotography Stars & Pleiades Open Clusters
+    // 3. Pinpoint Astrophotography Stars & Pleiades Open Clusters
     buildPinpointStarfieldAndOpenClusters(group, profile, textures, rand, realm);
 
-    // 4. 19–23 Photorealistic Andromeda/Sombrero/Spiral Galaxies with Real Dark Dust Lanes & Dwarf Satellites
+    // 4. Photorealistic Andromeda/Sombrero/Spiral Galaxies with Real Dark Dust Lanes & Dwarf Satellites
     buildPhotorealisticGalaxies(group, profile, textures, sharedPlane, rand, realm);
 
     // 5. Relativistic Black Holes, Veil Remnants, Comets, Dark Asteroids & Central Wormhole
@@ -1436,8 +1445,25 @@ export function createInteriorUniversesSystem(
 
     activeIndex = index;
     if (index === null) {
+      if (evictInactiveRealms && builtRealms.size > 0) {
+        builtRealms.forEach((realm) => {
+          container.remove(realm.group);
+          realm.disposables.forEach((d) => d.dispose());
+        });
+        builtRealms.clear();
+      }
       container.visible = false;
       return;
+    }
+
+    if (evictInactiveRealms) {
+      for (const [key, existing] of builtRealms.entries()) {
+        if (key !== index) {
+          container.remove(existing.group);
+          existing.disposables.forEach((d) => d.dispose());
+          builtRealms.delete(key);
+        }
+      }
     }
 
     let realm = builtRealms.get(index);
