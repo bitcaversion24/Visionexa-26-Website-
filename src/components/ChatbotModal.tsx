@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { answerQuery, type Card } from './structuredEngine';
 import { loadKnowledge } from './liveKnowledge';
+import { askAI, type ChatHistory } from './aiChat';
 
 type Sender = 'bot' | 'user';
 type ChatMessage = {
@@ -29,7 +30,7 @@ type ChatMessage = {
 };
 
 const QUICK_PROMPTS = [
-  { label: 'About BitCa v2.4', query: 'What is BitCA?', icon: Info },
+  { label: 'About BitCA', query: 'What is BitCA?', icon: Info },
   { label: 'Explore Visionexa', query: 'What is Visionexa?', icon: Compass },
   { label: 'Meet our team', query: 'Who are the current core team?', icon: Users },
   { label: 'Events & registration', query: 'Show upcoming Visionexa events and registration', icon: Calendar },
@@ -217,6 +218,8 @@ export const ChatbotModal: React.FC = () => {
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
   const requestRef = useRef(0);
+  const activeRequest = useRef<AbortController | null>(null);
+  useEffect(() => () => { requestRef.current++; activeRequest.current?.abort(); }, []);
   const busyRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -256,6 +259,7 @@ export const ChatbotModal: React.FC = () => {
 
   const handleReset = () => {
     requestRef.current++;
+    activeRequest.current?.abort();
     busyRef.current = false;
     setIsThinking(false);
     setMessages([]);
@@ -266,10 +270,14 @@ export const ChatbotModal: React.FC = () => {
 
   const handleSend = (value = input) => {
     const query = value.trim();
-    if (!query || busyRef.current) return;
+    if (!query || query.length > 500 || busyRef.current) return;
 
     busyRef.current = true;
     const token = ++requestRef.current;
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    const history: ChatHistory = messages.slice(-6).map(m => ({role: m.sender === 'user' ? 'user' : 'assistant', content: m.text}));
+    let timeout: ReturnType<typeof setTimeout> | undefined;
 
     setMessages((prev) => [...prev, { text: query, sender: 'user' }]);
     setInput('');
@@ -281,17 +289,42 @@ export const ChatbotModal: React.FC = () => {
         if (token !== requestRef.current) return;
 
         const result = answerQuery(query, lastTopic, data.rows, data.people, data.events);
-        setLastTopic(result.topic);
+        // Preserve the existing structured cards for explicit profile/event requests.
+        const norm = (s: string) => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        const q = norm(query);
+        const exact = data.rows.some(r => [r.question, ...(r.aliases || '').split('|')].some(a => norm(a) === q));
+        const structured = Boolean(result.cards?.length && (result.topic?.match(/^(person|event):/) || /^(published|these published)/i.test(result.answer)));
+        const explicitCard = structured && /^(who (is|are|s)|whos|tell me about|show|list|meet|recommend|suggest|how (do|can) i register)/.test(q);
+        const safeLocal = explicitCard || exact || Boolean(result.topic?.match(/^(person|event):/) && /^(and |what |where |when |how |tell me more)/i.test(query)) || Boolean(result.topic && /^(what is (bitca|visionexa)|tell me about (bitca|visionexa)|how (can|do) i join( bitca)?|is (it|visionexa|the fest) free|where is (it|visionexa|the fest)( held)?|and (the fee|how much does it cost))$/.test(q));
+        // Non-card queries go through the backend, which chooses local/cache/Gemini.
+        // A network or quota failure falls back only to a reasonably specific local match.
+        timeout = setTimeout(() => controller.abort(), 18000);
+        const ai = explicitCard ? null : await askAI(query, history, controller.signal);
+        if (token !== requestRef.current) return;
+        const keepCards = explicitCard || (!ai && safeLocal && structured);
+        const answer = keepCards ? result.answer : ai?.reply || (safeLocal ? result.answer : 'I don’t have a verified answer to that right now. Please try a more specific BitCA or Visionexa question.');
+        setLastTopic(ai?.status === 'outside' || ai?.status === 'unknown' ? undefined : result.topic);
         setMessages((prev) => [
           ...prev,
           {
-            text: result.answer,
+            text: answer,
             sender: 'bot',
-            cards: result.cards,
-            suggestions: result.suggestions,
+            cards: keepCards ? result.cards : undefined,
+            suggestions: keepCards || (!ai && safeLocal) ? result.suggestions : undefined,
+          },
+        ]);
+      } catch {
+        if (token !== requestRef.current) return;
+        setMessages((prev) => [
+          ...prev,
+          {
+            text: 'I encountered a temporary issue retrieving that information. Please try asking again or select one of the quick topics.',
+            sender: 'bot',
+            suggestions: ['What is BitCA?', 'What is Visionexa?', 'Show upcoming Visionexa events and registration'],
           },
         ]);
       } finally {
+        clearTimeout(timeout);
         if (token === requestRef.current) {
           setIsThinking(false);
           busyRef.current = false;
@@ -312,7 +345,7 @@ export const ChatbotModal: React.FC = () => {
         type="button"
         onClick={() => setIsOpen((open) => !open)}
         className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-6 sm:right-6 z-40 w-[54px] h-[54px] rounded-full bg-[#080B11] border border-[#55D9F4]/45 text-[#55D9F4] hover:bg-[#0D1119] hover:border-[#55D9F4]/80 hover:text-[#E8EDF5] shadow-lg shadow-black/50 flex items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#55D9F4]/60"
-        aria-label={isOpen ? 'Close BitCa v2.4 AI' : 'Open BitCa v2.4 AI'}
+        aria-label={isOpen ? 'Close BitCA AI' : 'Open BitCA AI'}
         aria-expanded={isOpen}
       >
         {isOpen ? (
@@ -327,7 +360,7 @@ export const ChatbotModal: React.FC = () => {
         <section
           style={windowMaxHeightStyle}
           className="fixed left-3 right-3 sm:left-auto sm:right-6 bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.25rem)] sm:bottom-[calc(1.5rem+4.25rem)] z-50 sm:w-[404px] h-[min(540px,calc(100dvh-6.25rem-env(safe-area-inset-bottom)))] sm:h-[min(560px,calc(100dvh-7.75rem))] bg-[#080B11] border border-white/10 rounded-[18px] shadow-2xl shadow-black/70 flex flex-col overflow-hidden"
-          aria-label="BitCa v2.4 AI chat"
+          aria-label="BitCA AI chat"
         >
           {/* Header */}
           <header className="px-4 py-3.5 bg-[#0D1119] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
@@ -337,7 +370,7 @@ export const ChatbotModal: React.FC = () => {
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold text-[#E8EDF5] tracking-tight leading-tight truncate">
-                  BitCa v2.4 AI
+                  BitCA AI
                 </h4>
                 <p className="text-xs text-[#94A3B8] mt-0.5 leading-tight truncate">
                   Your campus &amp; fest assistant
@@ -385,7 +418,7 @@ export const ChatbotModal: React.FC = () => {
                       How can I help you?
                     </h5>
                     <p className="text-sm text-[#94A3B8] leading-relaxed">
-                      Explore BitCa v2.4, Visionexa, our team, events and campus information.
+                      Explore BitCA, Visionexa, our team, events and campus information.
                     </p>
                   </div>
                 </div>
@@ -478,10 +511,11 @@ export const ChatbotModal: React.FC = () => {
               <input
                 ref={inputRef}
                 type="text"
+                maxLength={500}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder="Ask BitCa v2.4 anything..."
-                aria-label="Ask BitCa v2.4 anything"
+                placeholder="Ask BitCA anything..."
+                aria-label="Ask BitCA anything"
                 className="min-w-0 flex-1 bg-transparent text-[16px] sm:text-sm text-[#E8EDF5] placeholder:text-[#94A3B8]/70 outline-none py-1.5"
               />
               <button

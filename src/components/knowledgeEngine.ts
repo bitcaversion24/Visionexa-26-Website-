@@ -1,5 +1,5 @@
 export type Row={id:string;sheet:string;question:string;answer:string;status:string;aliases?:string};
-export const FALLBACK='I don’t have verified information about that yet. Please check the official BitCa v2.4 or Visionexa announcements.';
+export const FALLBACK='I don’t have verified information about that yet. Please check the official BitCA or Visionexa announcements.';
 const norm=(s:string)=>s.toLowerCase().replace(/k\s*\.\s*c\.?/g,'kc').replace(/[’']/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
 function route(query:string,previousTopic:string|undefined,rows:Row[]):{answer:string;topic?:string}{
  let q=norm(query); const has=(r:RegExp)=>r.test(q); const get=(id:string)=>{const r=rows.find(x=>x.id===id);return r?{answer:r.answer,topic:id}:{answer:FALLBACK}};
