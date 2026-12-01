@@ -9,7 +9,7 @@ export const SECTIONS: { title: string; category: PersonCategory }[] = [
 ];
 
 export const ARCHITECTS: Architect[] = [
-  // --- INCHARGES (6) ---
+  // --- INCHARGES (5) ---
   {
     id: 'inc-1',
     name: 'Dr. Hemlata K. Baghla',
@@ -36,15 +36,6 @@ export const ARCHITECTS: Architect[] = [
     category: 'Incharges',
     image: '/people-opt/tejashree.webp',
     initials: 'TS',
-  },
-  {
-    id: 'inc-4',
-    name: 'Dr. Rajesh Samant',
-    firstName: 'rajesh',
-    title: 'Senior Advisor',
-    category: 'Incharges',
-    image: '/people-opt/rajesh.webp',
-    initials: 'RS',
   },
   {
     id: 'inc-5',
