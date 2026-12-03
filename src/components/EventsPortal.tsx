@@ -43,7 +43,7 @@ export const EventsPortal: React.FC<EventsPortalProps> = ({
     >
       <div id="events-trigger" className="absolute -top-24" />
       <div className="max-w-4xl mx-auto">
-        <div className="bg-[#050810]/90 border border-[#06b6d4]/30 p-6 sm:p-10 rounded-xl shadow-2xl text-center space-y-6">
+        <div className="bg-[#050810]/90 border border-[rgba(0,240,255,0.14)] p-6 sm:p-10 rounded-xl shadow-2xl text-center space-y-6">
           <div className="space-y-2">
             <span className="font-['Space_Mono'] text-xs uppercase tracking-widest text-[#94a3b8] block">
               MULTIVERSE 404 · PORTAL GATEWAY
@@ -66,12 +66,17 @@ export const EventsPortal: React.FC<EventsPortalProps> = ({
                 if (soundEnabled) playCyberGlitchSound();
               }}
               onFocus={() => onPrefetchPortal?.()}
-              className={`inline-flex items-center justify-center px-8 sm:px-12 py-4 rounded-xl bg-black/90 border border-[#06b6d4]/50 hover:border-[#06b6d4] hover:bg-[#06b6d4]/10 hover:shadow-[0_0_24px_rgba(6,182,212,0.25)] text-white font-['Space_Mono'] font-bold text-sm sm:text-base tracking-[0.18em] uppercase whitespace-nowrap transition-all duration-200 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06b6d4]/70 ${
-                clicked ? 'border-[#06b6d4] bg-[#06b6d4]/15 shadow-[0_0_28px_rgba(6,182,212,0.38)] scale-[0.98]' : ''
+              className={`portal-beam-btn font-['Space_Mono'] font-bold text-xs sm:text-base tracking-[0.14em] sm:tracking-[0.18em] uppercase whitespace-nowrap cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00f0ff]/80 ${
+                clicked ? 'is-clicked' : ''
               }`}
               title="Enter the Multiverse Portal"
             >
-              [ MULTIVERSE PORTAL ]
+              <span aria-hidden="true" className="portal-beam-bracket-left" />
+              <span aria-hidden="true" className="portal-beam-bracket-right" />
+              <span>
+                [ ENTER MULTIVERSE PORTAL{' '}
+                <span className="portal-beam-arrow">→</span> ]
+              </span>
             </a>
           </div>
         </div>

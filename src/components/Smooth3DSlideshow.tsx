@@ -177,10 +177,10 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
           const opacity = isCenter ? 1 : Math.max(0.25, 0.85 - absOffset * 0.22);
           const zIndex = 50 - absOffset * 10;
 
-          // Title formatting: line 1 = Name, line 2 = Role
+          // Title formatting: line 1 = Name, remaining lines = Role/Designation
           const titleLines = slide.title ? slide.title.split('\n') : [];
           const nameText = titleLines[0] || '';
-          const roleText = titleLines.slice(1).join(' - ') || '';
+          const roleLines = titleLines.slice(1).filter(Boolean);
 
           return (
             <div
@@ -189,6 +189,7 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
               style={{
                 width: `${cardWidth}px`,
                 height: `${cardHeight}px`,
+                aspectRatio: '3 / 4',
                 transform: `translateX(${xOffset}px) translateZ(${zOffset}px) rotateY(${rotateY}deg) scale(${scale})`,
                 zIndex,
                 opacity,
@@ -202,13 +203,16 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
               }`}
             >
               {/* Photo Image */}
-              <div className="relative w-full h-full rounded-[11px] overflow-hidden bg-black/80">
+              <div
+                className="relative w-full h-full rounded-[11px] overflow-hidden bg-[#050810]"
+                style={{ aspectRatio: '3 / 4' }}
+              >
                 <img
                   src={slide.image.src}
                   alt={slide.image.alt}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center pointer-events-none filter brightness-100 contrast-105"
+                  className="w-full h-full object-cover object-top pointer-events-none"
                   onError={(e) => {
                     const target = e.currentTarget;
                     if (target.dataset.fallbackApplied) return;
@@ -217,11 +221,15 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
                   }}
                 />
 
-                {/* Scrim Overlay */}
+                {/* Bottom Scrim Overlay for Text Readability (preserves face lighting) */}
                 <div
-                  className={`absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent transition-opacity duration-300 ${
-                    isCenter ? 'opacity-95' : 'opacity-70'
+                  className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
+                    isCenter ? 'opacity-100' : 'opacity-75'
                   }`}
+                  style={{
+                    background:
+                      'linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.56) 28%, rgba(0, 0, 0, 0) 56%)',
+                  }}
                 />
 
                 {/* Darkening Veil for side cards */}
@@ -231,16 +239,31 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
 
                 {/* Title Overlay at Bottom */}
                 {slide.title && (
-                  <div className="absolute bottom-0 left-0 right-0 p-4 z-20 pointer-events-none">
-                    <h4 className="font-['Orbitron'] text-base sm:text-lg font-bold text-white tracking-wide leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                  <div className="absolute bottom-0 left-0 right-0 p-4 z-20 text-left pointer-events-none">
+                    <h4 className="font-['Orbitron'] text-base sm:text-lg font-bold text-[#FFFFFF] tracking-wide leading-tight break-words whitespace-normal drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                       {nameText}
                     </h4>
-                    {roleText && (
+                    {roleLines.length > 0 && (
                       <p
-                        className="font-['Space_Mono'] text-xs font-bold uppercase mt-1 tracking-wider drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]"
-                        style={{ color: isCenter ? titleColor : '#94a3b8' }}
+                        className={`font-['Space_Mono'] font-bold uppercase mt-1 leading-snug drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] ${
+                          roleLines.some((l) => l.length > 34)
+                            ? 'text-[9px] tracking-[0.01em]'
+                            : 'text-xs tracking-wider'
+                        }`}
+                        style={{ color: titleColor }}
                       >
-                        {roleText}
+                        {roleLines.map((line, i) => (
+                          <span
+                            key={i}
+                            className={`block ${
+                              line.length > 34
+                                ? 'whitespace-nowrap'
+                                : 'break-words whitespace-normal'
+                            }`}
+                          >
+                            {line}
+                          </span>
+                        ))}
                       </p>
                     )}
                   </div>

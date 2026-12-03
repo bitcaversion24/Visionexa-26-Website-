@@ -11,15 +11,16 @@ export const PeopleGallery: React.FC<PeopleGalleryProps> = () => {
     () =>
       SECTIONS.map((sec) => {
         const members = ARCHITECTS.filter((p) => p.category === sec.category);
-        const formattedSlides = members.map((person) => ({
-          image: { src: person.image, alt: person.name },
-          title:
-            sec.title === 'Heads of Department' ||
-            sec.title === 'HODs' ||
+        const formattedSlides = members.map((person) => {
+          const designation =
             sec.category === 'Heads of Department'
-              ? `${person.name}\n${person.role || ''}`
-              : person.name,
-        }));
+              ? person.role || ''
+              : person.title || '';
+          return {
+            image: { src: person.image, alt: person.name },
+            title: designation ? `${person.name}\n${designation}` : person.name,
+          };
+        });
         return { ...sec, formattedSlides };
       }),
     []

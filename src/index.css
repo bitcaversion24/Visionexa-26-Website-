@@ -164,6 +164,176 @@
   animation: portal-pulse 1.8s infinite ease-in-out;
 }
 
+/* Events Portal — Glowing Border Beam CTA */
+@property --portal-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes portal-beam-spin {
+  to {
+    --portal-beam-angle: 360deg;
+  }
+}
+
+.portal-beam-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 16px 32px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(0, 240, 255, 0.6);
+  background-color: rgba(3, 12, 20, 0.85);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 0 16px rgba(0, 240, 255, 0.22),
+    0 0 22px rgba(0, 240, 255, 0.35);
+  color: #F0FDFF;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease,
+    background-color 250ms ease,
+    border-color 250ms ease;
+}
+
+.portal-beam-btn::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  padding: 1.5px;
+  border-radius: 12px;
+  background: conic-gradient(
+    from var(--portal-beam-angle, 0deg),
+    transparent 70%,
+    #00f0ff 88%,
+    #ffffff 95%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: portal-beam-spin 3.5s linear infinite;
+}
+
+.portal-beam-btn:hover,
+.portal-beam-btn:focus-visible {
+  transform: scale(1.03);
+  background-color: rgba(0, 240, 255, 0.12);
+  border-color: rgba(0, 240, 255, 0.85);
+  box-shadow:
+    inset 0 0 16px rgba(0, 240, 255, 0.28),
+    0 0 32px rgba(0, 240, 255, 0.6);
+}
+
+.portal-beam-btn.is-clicked {
+  transform: scale(0.98);
+  background-color: rgba(0, 240, 255, 0.16);
+  box-shadow:
+    inset 0 0 20px rgba(0, 240, 255, 0.36),
+    0 0 32px rgba(0, 240, 255, 0.6);
+}
+
+.portal-beam-arrow {
+  display: inline-block;
+  transition: transform 250ms ease;
+}
+
+.portal-beam-btn:hover .portal-beam-arrow,
+.portal-beam-btn:focus-visible .portal-beam-arrow {
+  transform: translateX(4px);
+}
+
+.portal-beam-bracket-left,
+.portal-beam-bracket-right {
+  position: absolute;
+  top: -5.5px;
+  bottom: -5.5px;
+  width: 12px;
+  pointer-events: none;
+}
+
+.portal-beam-bracket-left {
+  left: -5.5px;
+}
+
+.portal-beam-bracket-right {
+  right: -5.5px;
+}
+
+.portal-beam-bracket-left::before,
+.portal-beam-bracket-left::after,
+.portal-beam-bracket-right::before,
+.portal-beam-bracket-right::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(0, 240, 255, 0.65);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+  transition: border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.portal-beam-bracket-left::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid rgba(0, 240, 255, 0.65);
+  border-left: 1px solid rgba(0, 240, 255, 0.65);
+  border-top-left-radius: 6px;
+}
+
+.portal-beam-bracket-left::after {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.65);
+  border-left: 1px solid rgba(0, 240, 255, 0.65);
+  border-bottom-left-radius: 6px;
+}
+
+.portal-beam-bracket-right::before {
+  top: 0;
+  right: 0;
+  border-top: 1px solid rgba(0, 240, 255, 0.65);
+  border-right: 1px solid rgba(0, 240, 255, 0.65);
+  border-top-right-radius: 6px;
+}
+
+.portal-beam-bracket-right::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.65);
+  border-right: 1px solid rgba(0, 240, 255, 0.65);
+  border-bottom-right-radius: 6px;
+}
+
+.portal-beam-btn:hover .portal-beam-bracket-left::before,
+.portal-beam-btn:hover .portal-beam-bracket-left::after,
+.portal-beam-btn:hover .portal-beam-bracket-right::before,
+.portal-beam-btn:hover .portal-beam-bracket-right::after,
+.portal-beam-btn:focus-visible .portal-beam-bracket-left::before,
+.portal-beam-btn:focus-visible .portal-beam-bracket-left::after,
+.portal-beam-btn:focus-visible .portal-beam-bracket-right::before,
+.portal-beam-btn:focus-visible .portal-beam-bracket-right::after {
+  border-color: rgba(0, 240, 255, 0.95);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+}
+
+@media (max-width: 480px) {
+  .portal-beam-btn {
+    padding: 14px 20px;
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
