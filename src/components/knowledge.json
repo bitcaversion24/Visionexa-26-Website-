@@ -227,7 +227,7 @@
     "id": "Visionexa:Registration",
     "sheet": "Visionexa",
     "question": "How do I register?",
-    "answer": "Registration can be completed through the Visionexa website.",
+    "answer": "Registration can be completed through the Multiverse Portal on the Visionexa website—enter any universe to view its events and open each event's Google Form.",
     "status": "APPROVED",
     "aliases": ""
   },
@@ -235,7 +235,7 @@
     "id": "Visionexa:Entry fee",
     "sheet": "Visionexa",
     "question": "Is fest entry free?",
-    "answer": "Yes. Entry to Visionexa is free.",
+    "answer": "Yes. General fest entry is free; most events are free, while Hackathon (₹200), BGMI (₹200/squad), FIFA (₹200), and Box Cricket (₹400/team) have event-specific entry fees.",
     "status": "APPROVED",
     "aliases": ""
   },
@@ -243,16 +243,16 @@
     "id": "Visionexa:Event lineup",
     "sheet": "Visionexa",
     "question": "What events are happening?",
-    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
-    "status": "PENDING",
+    "answer": "Visionexa ’26 features 14 events across 7 universes: Hackathon (Techverse); BGMI, Box Cricket, Carrom, FIFA, Table Tennis (Gameverse); Talent Show (Vibeverse); Reverse Engineering (AIverse); Digital Escape Room (Cyberverse); Tug of War, Chess, Treasure Hunt (Humanverse); and Debate, Pitch (Futureverse).",
+    "status": "APPROVED",
     "aliases": ""
   },
   {
     "id": "Visionexa:Daily timings",
     "sheet": "Visionexa",
     "question": "What are the fest timings?",
-    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
-    "status": "PENDING",
+    "answer": "Events run across two days from 11:00 AM to 5:00 PM on Day 1 and 11:00 AM to 4:30 PM on Day 2.",
+    "status": "APPROVED",
     "aliases": ""
   },
   {

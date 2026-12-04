@@ -7,7 +7,6 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { CosmicTelemetry, CosmicWebCanvas, TravelStage } from '../components/CosmicWebCanvas';
 import { GalaxyNodeData, SimulationConfig } from '../types/cosmic';
 import { CAMERA_PRESETS, FEATURED_UNIVERSES } from '../three/cosmicData';
-import { detectIOSDevice } from '../utils/webglCompat';
 
 const DEFAULT_CONFIG: SimulationConfig = {
   filamentFlowSpeed: 1.0,
@@ -144,7 +143,6 @@ interface MultiversePageProps {
 }
 
 export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
-  const [isIOS] = useState(() => detectIOSDevice());
   const [selectedGalaxy, setSelectedGalaxy] = useState<GalaxyNodeData | null>(null);
   const [hoveredGalaxy, setHoveredGalaxy] = useState<GalaxyNodeData | null>(null);
   const [activeUniverseIndex, setActiveUniverseIndex] = useState<number | null>(null);
@@ -189,10 +187,12 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
     setPortalLoadState('ready');
     setPortalErrorMsg(null);
     if (portalWrapperRef.current) {
+      portalWrapperRef.current.style.visibility = 'visible';
       portalWrapperRef.current.style.opacity = '1';
       portalWrapperRef.current.style.transform = 'none';
     }
     if (portalFlashRef.current) {
+      portalFlashRef.current.style.visibility = 'hidden';
       portalFlashRef.current.style.opacity = '0';
     }
     setPortalInteractive(true);
@@ -314,6 +314,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
     const p = Math.max(0, Math.min(1, progress));
     if (portalWrapperRef.current) {
       const canShowIframe = readyUniverseSlugRef.current === desiredSlugRef.current;
+      portalWrapperRef.current.style.visibility = canShowIframe && p > 0.002 ? 'visible' : 'hidden';
       portalWrapperRef.current.style.opacity = canShowIframe ? String(p) : '0';
       const scale = 1.08 - p * 0.08;
       portalWrapperRef.current.style.transform = p < 0.999 ? `scale(${scale.toFixed(4)})` : 'none';
@@ -325,6 +326,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
       const baseFlash = Math.pow(flash, 1.4) * 0.72;
       // If destination textures are still loading past peak breach, hold a seamless luminous veil
       const holdVeil = !canShowIframe && p > 0.52 ? Math.max(baseFlash, 0.78) : baseFlash;
+      portalFlashRef.current.style.visibility = holdVeil > 0.002 ? 'visible' : 'hidden';
       portalFlashRef.current.style.opacity = String(holdVeil);
     }
   }, []);
@@ -343,10 +345,12 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
         awaitingPortalReadyRef.current = true;
         setAwaitingPortalArrival(true);
         if (portalWrapperRef.current) {
+          portalWrapperRef.current.style.visibility = 'hidden';
           portalWrapperRef.current.style.opacity = '0';
           portalWrapperRef.current.style.transform = 'none';
         }
         if (portalFlashRef.current) {
+          portalFlashRef.current.style.visibility = 'visible';
           portalFlashRef.current.style.opacity = '0.82';
         }
         const reqId = requestIdRef.current || ++requestIdRef.current;
@@ -377,9 +381,11 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
     setPortalErrorMsg(null);
     setSyncedPortalUniverseIndex(null);
     if (portalWrapperRef.current) {
+      portalWrapperRef.current.style.visibility = 'hidden';
       portalWrapperRef.current.style.opacity = '0';
     }
     if (portalFlashRef.current) {
+      portalFlashRef.current.style.visibility = 'hidden';
       portalFlashRef.current.style.opacity = '0';
     }
   }, [clearPortalLoadTimer]);
@@ -532,19 +538,19 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
           onClick={onReturnHome}
           aria-label="Return to Home Page"
           title="Return to BitCa v2.4 Home Page"
-          className={`fixed top-[max(0.65rem,env(safe-area-inset-top))] left-[max(0.6rem,env(safe-area-inset-left))] sm:top-[max(0.95rem,env(safe-area-inset-top))] sm:left-[max(0.9rem,env(safe-area-inset-left))] z-20 ${isIOS ? '' : 'transform-gpu'} inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full ${isIOS ? 'bg-[#060b16]/85 hover:bg-[#0d172a]/90' : 'bg-white/[0.06] backdrop-blur-2xl hover:bg-white/[0.14]'} border border-white/[0.22] text-white/85 hover:text-white hover:border-[#00D9FF]/60 shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.22)] text-[10px] sm:text-[11px] font-['Space_Mono'] font-semibold tracking-[0.14em] uppercase transition-all duration-300 active:scale-95 cursor-pointer ${
+          className={`fixed top-[max(0.65rem,env(safe-area-inset-top))] left-[max(0.6rem,env(safe-area-inset-left))] sm:top-[max(0.95rem,env(safe-area-inset-top))] sm:left-[max(0.9rem,env(safe-area-inset-left))] z-20 transform-gpu inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2 rounded-full bg-[#071122]/80 backdrop-blur-2xl hover:bg-[#0d1d38]/90 border border-white/40 text-white hover:border-[#00D9FF] shadow-[0_10px_28px_rgba(0,0,0,0.65),0_0_16px_rgba(0,217,255,0.2),inset_0_1px_1px_rgba(255,255,255,0.28)] text-[11px] sm:text-xs font-['Space_Mono'] font-bold tracking-[0.14em] uppercase transition-all duration-300 active:scale-95 cursor-pointer ${
             showCosmicNav
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 -translate-y-4 pointer-events-none'
           }`}
         >
           <svg
-            width="13"
-            height="13"
+            width="14"
+            height="14"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.1"
+            strokeWidth="2.3"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
@@ -559,13 +565,13 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
       {/* Compact Left-Side Liquid-Glass 7-Universe Capsule Dock */}
       <nav
         aria-label="Travel to Universe"
-        className={`fixed left-[max(0.6rem,env(safe-area-inset-left))] sm:left-[max(0.9rem,env(safe-area-inset-left))] top-[calc(50%-1.5rem)] sm:top-1/2 -translate-y-1/2 z-20 ${isIOS ? '' : 'transform-gpu'} transition-all duration-300 ${
+        className={`fixed left-[max(0.6rem,env(safe-area-inset-left))] sm:left-[max(0.9rem,env(safe-area-inset-left))] top-[calc(50%-1.5rem)] sm:top-1/2 -translate-y-1/2 z-20 transform-gpu transition-all duration-300 ${
           showCosmicNav
             ? 'opacity-100 translate-x-0 pointer-events-auto'
             : 'opacity-0 -translate-x-6 pointer-events-none'
         }`}
       >
-        <div className={isIOS ? 'cosmic-scroll flex flex-col items-center gap-[2px] sm:gap-[3px] p-1 sm:p-[5px] rounded-full bg-[#060b16]/85 border border-white/[0.22] shadow-[0_14px_36px_rgba(0,0,0,0.48),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.08)] max-h-[calc(100dvh-7.5rem)] sm:max-h-[calc(100dvh-8.5rem)] overflow-y-auto' : 'cosmic-scroll transform-gpu flex flex-col items-center gap-[2px] sm:gap-[3px] p-1 sm:p-[5px] rounded-full bg-white/[0.06] backdrop-blur-2xl border border-white/[0.22] shadow-[0_14px_36px_rgba(0,0,0,0.48),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.08)] max-h-[calc(100dvh-7.5rem)] sm:max-h-[calc(100dvh-8.5rem)] overflow-y-auto'}>
+        <div className="cosmic-scroll transform-gpu flex flex-col items-center gap-[3px] sm:gap-[4px] p-1.5 sm:p-[6px] rounded-full bg-[#071122]/78 backdrop-blur-2xl border border-white/30 shadow-[0_14px_36px_rgba(0,0,0,0.62),inset_0_1px_1px_rgba(255,255,255,0.24),inset_0_-1px_1px_rgba(255,255,255,0.08)] max-h-[calc(100dvh-7.5rem)] sm:max-h-[calc(100dvh-8.5rem)] overflow-y-auto">
           {activeUniverseIndex !== null && (
             <>
               <button
@@ -573,7 +579,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
                 onClick={handleReturnOverview}
                 aria-label="Return to Multiverse"
                 title="Return to Multiverse"
-                className="flex flex-col items-center justify-center gap-[2px] w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-transparent text-white/75 hover:text-white hover:bg-white/[0.12] hover:border-white/[0.18] active:scale-95 transition-all duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+                className="flex flex-col items-center justify-center gap-[2px] w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-white/[0.08] text-white hover:bg-white/[0.18] hover:border-white/50 active:scale-95 transition-all duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50"
               >
                 <svg
                   width="12"
@@ -581,7 +587,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.1"
+                  strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
@@ -589,11 +595,11 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
                   <path d="M19 12H5" />
                   <polyline points="12 19 5 12 12 5" />
                 </svg>
-                <span className="text-[5px] sm:text-[5.5px] font-semibold tracking-[0.01em] uppercase leading-none whitespace-nowrap">
+                <span className="text-[5.5px] sm:text-[6px] font-bold tracking-[0.02em] uppercase leading-none whitespace-nowrap">
                   MULTIVERSE
                 </span>
               </button>
-              <div className="w-5 h-px bg-white/20 my-0.5 shrink-0" aria-hidden="true" />
+              <div className="w-5 h-px bg-white/25 my-0.5 shrink-0" aria-hidden="true" />
             </>
           )}
 
@@ -618,14 +624,14 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
                       }
                     : undefined
                 }
-                className={`relative flex flex-col items-center justify-center gap-[2px] w-10 h-10 sm:w-11 sm:h-11 rounded-full border transition-all duration-200 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 ${
+                className={`relative flex flex-col items-center justify-center gap-[2px] w-10 h-10 sm:w-11 sm:h-11 rounded-full border transition-all duration-200 cursor-pointer shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/50 ${
                   isActive
                     ? ''
-                    : 'border-transparent text-white/65 hover:text-white hover:bg-white/[0.1] hover:border-white/[0.16]'
+                    : 'border-white/[0.08] bg-white/[0.04] text-white/90 hover:text-white hover:bg-white/[0.16] hover:border-white/30'
                 }`}
               >
                 {renderUniverseIcon(u.slug)}
-                <span className="text-[6.5px] sm:text-[7px] font-semibold tracking-[0.05em] uppercase leading-none whitespace-nowrap">
+                <span className="text-[7px] sm:text-[7.5px] font-semibold tracking-[0.05em] uppercase leading-none whitespace-nowrap">
                   {label}
                 </span>
                 <span
@@ -651,13 +657,13 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
       {/* Frosted Liquid-Glass Flight Telemetry Instrument (Bottom-Left, 2-Tier HUD) */}
       <aside
         aria-label="Cosmic Telemetry"
-        className={`pointer-events-none fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-[max(0.6rem,env(safe-area-inset-left))] sm:bottom-[max(0.95rem,env(safe-area-inset-bottom))] sm:left-[max(0.9rem,env(safe-area-inset-left))] z-20 ${isIOS ? '' : 'transform-gpu'} max-w-[calc(100vw-1.2rem)] transition-all duration-500 ${
+        className={`pointer-events-none fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] left-[max(0.6rem,env(safe-area-inset-left))] sm:bottom-[max(0.95rem,env(safe-area-inset-bottom))] sm:left-[max(0.9rem,env(safe-area-inset-left))] z-20 transform-gpu max-w-[calc(100vw-1.2rem)] transition-all duration-500 ${
           showCosmicNav
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-3'
         }`}
       >
-        <div className={isIOS ? 'flex flex-col gap-1.5 sm:gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#060b16]/85 border border-white/[0.2] shadow-[0_12px_36px_rgba(0,0,0,0.46),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.06)] min-w-[218px] sm:min-w-[272px]' : 'transform-gpu flex flex-col gap-1.5 sm:gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white/[0.06] backdrop-blur-2xl border border-white/[0.2] shadow-[0_12px_36px_rgba(0,0,0,0.46),inset_0_1px_1px_rgba(255,255,255,0.2),inset_0_-1px_1px_rgba(255,255,255,0.06)] min-w-[218px] sm:min-w-[272px]'}>
+        <div className="transform-gpu flex flex-col gap-1.5 sm:gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#071122]/74 backdrop-blur-2xl border border-white/25 shadow-[0_12px_36px_rgba(0,0,0,0.58),inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-1px_1px_rgba(255,255,255,0.06)] min-w-[218px] sm:min-w-[272px]">
           {/* Top Row: Live Velocity + Compact FPS / FOV Glass Readouts */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-baseline gap-1.5 min-w-0">
@@ -738,8 +744,8 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
 
       {/* Collision-Free Liquid-Glass Transit Caption: Top-Right on Compact Mobile, Bottom-Right on Tablet/Desktop */}
       {activeUniverse && isTraveling && !portalInteractive && (
-        <div className={`pointer-events-none fixed top-[max(0.65rem,env(safe-area-inset-top))] right-[max(0.65rem,env(safe-area-inset-right))] sm:top-auto sm:bottom-[max(0.95rem,env(safe-area-inset-bottom))] sm:right-[max(0.9rem,env(safe-area-inset-right))] z-20 ${isIOS ? '' : 'transform-gpu'} max-w-[calc(100vw-4.75rem)] sm:max-w-xs transition-opacity duration-300`}>
-          <div className={isIOS ? 'px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-[#060b16]/88 border border-white/[0.2] shadow-[0_12px_32px_rgba(0,0,0,0.46),inset_0_1px_1px_rgba(255,255,255,0.2)]' : 'transform-gpu px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-white/[0.07] backdrop-blur-2xl border border-white/[0.2] shadow-[0_12px_32px_rgba(0,0,0,0.46),inset_0_1px_1px_rgba(255,255,255,0.2)]'}>
+        <div className="pointer-events-none fixed top-[max(0.65rem,env(safe-area-inset-top))] right-[max(0.65rem,env(safe-area-inset-right))] sm:top-auto sm:bottom-[max(0.95rem,env(safe-area-inset-bottom))] sm:right-[max(0.9rem,env(safe-area-inset-right))] z-20 transform-gpu max-w-[calc(100vw-4.75rem)] sm:max-w-xs transition-opacity duration-300">
+          <div className="transform-gpu px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-2xl bg-[#071122]/78 backdrop-blur-2xl border border-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.58),inset_0_1px_1px_rgba(255,255,255,0.22)]">
             <div className="flex items-center gap-2">
               <span
                 className="font-mono-tabular text-[10px] tracking-[0.14em]"
@@ -789,7 +795,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
           className={`fixed inset-0 z-30 will-change-[opacity,transform] ${
             portalInteractive ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
-          style={{ opacity: 0 }}
+          style={{ opacity: 0, visibility: 'hidden' }}
         >
           <iframe
             ref={iframeRef}
@@ -821,6 +827,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
         className="pointer-events-none fixed inset-0 z-40 transition-opacity duration-200"
         style={{
           opacity: 0,
+          visibility: 'hidden',
           background: activeUniverse
             ? `radial-gradient(circle at center, #ffffff 0%, ${activeUniverse.accentHex}cc 38%, rgba(3, 7, 17, 0.92) 100%)`
             : 'radial-gradient(circle at center, #ffffff 0%, #42d9ffcc 38%, rgba(3, 7, 17, 0.92) 100%)',
@@ -830,7 +837,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
       {/* Seamless Post-Arrival Sync / Bounded Timeout & Retry Overlay */}
       {(awaitingPortalArrival || (portalLoadState === 'error' && activeUniverseIndex !== null)) &&
         !portalInteractive && (
-          <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030711]/75 ${isIOS ? '' : 'backdrop-blur-md'}`}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030711]/75 backdrop-blur-md">
             <div className="w-full max-w-md rounded-2xl bg-[#070d1b]/95 border border-white/[0.18] p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
               {portalLoadState === 'error' ? (
                 <>
