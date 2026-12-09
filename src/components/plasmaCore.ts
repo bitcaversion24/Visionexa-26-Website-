@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface CinematicPlasmaCore {
   group: THREE.Group;
@@ -693,6 +694,7 @@ export function createCinematicPlasmaCore(isSoftwareGl: boolean): CinematicPlasm
   disposables.push(arcMat);
 
   const arcCount = 14;
+  const arcGeos: THREE.BufferGeometry[] = [];
   for (let i = 0; i < arcCount; i++) {
     const basePhi = (i / arcCount) * Math.PI * 2 + (seededRand(i * 3.1) - 0.5) * 0.28;
     const baseTheta = (seededRand(i * 7.3) - 0.5) * Math.PI * 0.78;
@@ -747,12 +749,25 @@ export function createCinematicPlasmaCore(isSoftwareGl: boolean): CinematicPlasm
     const vertCount = tubeGeo.attributes.position.count;
     const seedArray = new Float32Array(vertCount).fill(i * 1.37 + 0.5);
     tubeGeo.setAttribute('aArcSeed', new THREE.BufferAttribute(seedArray, 1));
-    disposables.push(tubeGeo);
+    arcGeos.push(tubeGeo);
+  }
 
-    const arcMesh = new THREE.Mesh(tubeGeo, arcMat);
-    arcMesh.renderOrder = 3;
-    arcMesh.frustumCulled = false;
-    spiculeArcsGroup.add(arcMesh);
+  const mergedArcGeo = mergeGeometries(arcGeos, false);
+  if (mergedArcGeo) {
+    arcGeos.forEach((g) => g.dispose());
+    disposables.push(mergedArcGeo);
+    const mergedArcMesh = new THREE.Mesh(mergedArcGeo, arcMat);
+    mergedArcMesh.renderOrder = 3;
+    mergedArcMesh.frustumCulled = false;
+    spiculeArcsGroup.add(mergedArcMesh);
+  } else {
+    arcGeos.forEach((tubeGeo) => {
+      disposables.push(tubeGeo);
+      const arcMesh = new THREE.Mesh(tubeGeo, arcMat);
+      arcMesh.renderOrder = 3;
+      arcMesh.frustumCulled = false;
+      spiculeArcsGroup.add(arcMesh);
+    });
   }
 
   // =========================================================================
@@ -1083,7 +1098,7 @@ export function createCinematicPlasmaCore(isSoftwareGl: boolean): CinematicPlasm
       spiculeArcsGroup.rotation.z = Math.sin(safeElapsed * 0.11) * 0.045;
 
       // Screen-aligned orientation on nebula backdrop & radial corona (immune to parent Y/X rotation)
-      group.updateMatrixWorld();
+      group.updateWorldMatrix(true, false);
       group.getWorldQuaternion(parentWorldQuat);
       billboardLocalQuat.copy(parentWorldQuat).invert().multiply(camera.quaternion);
       nebulaMesh.quaternion.copy(billboardLocalQuat);

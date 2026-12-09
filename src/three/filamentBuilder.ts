@@ -404,11 +404,11 @@ export function createCosmicFilamentsSystem(
     geomBuckets[conn.colorTint].push(veilGeo);
 
     // 2. Intertwined Secondary Star-Branch Curve
-    const subPts: THREE.Vector3[] = [];
+    const subPts: THREE.Vector3[] = Array.from({ length: 7 }, () => new THREE.Vector3());
     const phase = cIdx * 1.65;
     for (let step = 0; step <= 6; step++) {
       const u = step / 6;
-      const pt = mainCurve.getPoint(u);
+      const pt = mainCurve.getPoint(u, subPts[step]);
       const env = 0.25 + 0.75 * Math.sin(u * Math.PI);
       const offsetR = conn.thickness * 1.25 * env;
       const ang = phase + u * Math.PI * 3.0;
@@ -416,7 +416,6 @@ export function createCosmicFilamentsSystem(
         ortho2,
         Math.sin(ang) * offsetR
       );
-      subPts.push(pt);
     }
     const subCurve = new THREE.CatmullRomCurve3(subPts);
 
@@ -554,6 +553,9 @@ export function createCosmicFilamentsSystem(
   const _prev2 = new THREE.Vector3();
   const _cur1 = new THREE.Vector3();
   const _cur2 = new THREE.Vector3();
+  const microCtrlSteps = 5;
+  const microCtrlPool1 = Array.from({ length: microCtrlSteps - 1 }, () => new THREE.Vector3());
+  const microCtrlPool2 = Array.from({ length: microCtrlSteps - 1 }, () => new THREE.Vector3());
 
   function addBraidedMicroNeuralBridge(
     pA: THREE.Vector3,
@@ -570,20 +572,19 @@ export function createCosmicFilamentsSystem(
     const waveAmp = Math.min(2.1, dist * 0.13);
     const pts1: THREE.Vector3[] = [pA];
     const pts2: THREE.Vector3[] = [pA];
-    const ctrlSteps = 5;
 
-    for (let s = 1; s < ctrlSteps; s++) {
-      const u = s / ctrlSteps;
+    for (let s = 1; s < microCtrlSteps; s++) {
+      const u = s / microCtrlSteps;
       const env = Math.sin(u * Math.PI);
       const ang1 = u * Math.PI * 2.5 + seedIdx * 1.7;
       const ang2 = ang1 + Math.PI * 0.85;
 
-      const c1 = new THREE.Vector3()
+      const c1 = microCtrlPool1[s - 1]
         .lerpVectors(pA, pB, u)
         .addScaledVector(_mOrtho1, Math.cos(ang1) * waveAmp * env)
         .addScaledVector(_mOrtho2, Math.sin(ang1) * waveAmp * env);
 
-      const c2 = new THREE.Vector3()
+      const c2 = microCtrlPool2[s - 1]
         .lerpVectors(pA, pB, u)
         .addScaledVector(_mOrtho1, Math.cos(ang2) * waveAmp * 0.85 * env)
         .addScaledVector(_mOrtho2, Math.sin(ang2) * waveAmp * 0.85 * env);

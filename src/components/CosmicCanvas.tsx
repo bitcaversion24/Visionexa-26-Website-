@@ -56,7 +56,9 @@ export default function CosmicCanvas({
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl && !isIOS,
       powerPreference: isIOS ? 'default' : 'high-performance',
+      stencil: false,
     });
+    let cachedIsDesktop = width >= 1024;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -2753,6 +2755,7 @@ export default function CosmicCanvas({
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       if (w <= 0 || h <= 0) return;
+      cachedIsDesktop = w >= 1024;
 
       const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       renderer.setPixelRatio(nextDpr);
@@ -2965,7 +2968,7 @@ export default function CosmicCanvas({
       const implosionSqueeze = THREE.MathUtils.smoothstep(smoothScroll, 0.045, 0.118);
       const moonScale =
         (1.0 + Math.sin(elapsed * 1.85) * 0.015) * (1.0 - implosionSqueeze * 0.94);
-      const isDesktop = (container?.clientWidth || window.innerWidth) >= 1024;
+      const isDesktop = cachedIsDesktop;
       const baseOffsetX = 0;
       const baseOffsetY = isDesktop ? 1.12 : 1.62;
       const targetScale = (isDesktop ? 2.48 : 1.28) * Math.max(0.05, moonScale);

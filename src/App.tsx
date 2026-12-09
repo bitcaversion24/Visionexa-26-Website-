@@ -10,12 +10,25 @@ import { detectIOSDevice } from './utils/webglCompat';
 
 const loadMultiversePage = () => import('./pages/MultiversePage');
 const MultiversePage = lazy(loadMultiversePage);
+const isDebugMode =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug');
+const DebugConsole = isDebugMode ? lazy(() => import('./components/DebugConsole')) : null;
 
 type ActiveView = 'home' | 'multiverse';
 
 interface ActiveTransition {
   id: number;
   direction: PortalTransitionDirection;
+}
+
+function isConstrainedConnection(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const conn = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  if (!conn) return false;
+  if (conn.saveData) return true;
+  return conn.effectiveType === '2g' || conn.effectiveType === 'slow-2g' || conn.effectiveType === '3g';
 }
 
 function getInitialView(): ActiveView {
@@ -32,37 +45,35 @@ export default function App() {
   const prefetchedRef = useRef<boolean>(false);
   const transitionIdRef = useRef<number>(0);
 
-  const handlePrefetchMultiverse = useCallback(() => {
-    if (prefetchedRef.current) return;
-    prefetchedRef.current = true;
-    void loadMultiversePage();
-    if (!detectIOSDevice()) {
+  const handlePrefetchMultiverse = useCallback((eagerTextures = false) => {
+    if (!prefetchedRef.current) {
+      prefetchedRef.current = true;
+      void loadMultiversePage();
+    }
+    if (eagerTextures && !detectIOSDevice() && !isConstrainedConnection()) {
       void import('./three/proceduralTextures').then((m) => m.prewarmCosmicTextures());
     }
   }, []);
 
-  // Warm up Multiverse JS chunk & procedural textures gently when browser is idle on HomePage
+  // Only prefetch Multiverse JS chunk when user scrolls close to the Events Portal (never burn CPU/network on initial hero load)
   useEffect(() => {
-    if (activeView !== 'home' || prefetchedRef.current) return;
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let idleId: number | null = null;
-    const timerId = window.setTimeout(() => {
-      if (win.requestIdleCallback) {
-        idleId = win.requestIdleCallback(() => handlePrefetchMultiverse(), { timeout: 2500 });
-      } else {
-        handlePrefetchMultiverse();
-      }
-    }, 1800);
+    if (activeView !== 'home' || prefetchedRef.current || isConstrainedConnection()) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+    const portalEl = document.getElementById('portal');
+    if (!portalEl) return;
 
-    return () => {
-      window.clearTimeout(timerId);
-      if (idleId !== null && win.cancelIdleCallback) {
-        win.cancelIdleCallback(idleId);
-      }
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          handlePrefetchMultiverse(false);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '320px 0px' }
+    );
+    observer.observe(portalEl);
+
+    return () => observer.disconnect();
   }, [activeView, handlePrefetchMultiverse]);
 
   // Lock page scrolling when viewing the full-screen 3D Multiverse experience
@@ -102,7 +113,7 @@ export default function App() {
 
   const handleBreachPortal = useCallback(() => {
     if (transition) return;
-    handlePrefetchMultiverse();
+    handlePrefetchMultiverse(true);
     savedScrollYRef.current = window.scrollY;
     transitionIdRef.current += 1;
     setTransition({ id: transitionIdRef.current, direction: 'enter' });
@@ -176,6 +187,12 @@ export default function App() {
           onMidpoint={handleTransitionMidpoint}
           onComplete={handleTransitionComplete}
         />
+      )}
+
+      {DebugConsole && (
+        <Suspense fallback={null}>
+          <DebugConsole activeView={activeView} />
+        </Suspense>
       )}
     </>
   );

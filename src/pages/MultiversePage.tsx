@@ -8,6 +8,18 @@ import { CosmicTelemetry, CosmicWebCanvas, TravelStage } from '../components/Cos
 import { GalaxyNodeData, SimulationConfig } from '../types/cosmic';
 import { CAMERA_PRESETS, FEATURED_UNIVERSES } from '../three/cosmicData';
 
+const IS_DEBUG_QUERY =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug');
+
+function emitPortalDebug(message: string, level: 'info' | 'warn' | 'error' = 'info') {
+  if (!IS_DEBUG_QUERY || typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('visionexa-debug', {
+      detail: { source: 'portal', level, message },
+    })
+  );
+}
+
 const DEFAULT_CONFIG: SimulationConfig = {
   filamentFlowSpeed: 1.0,
   galaxyRotationSpeed: 1.0,
@@ -406,6 +418,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
       if (!msg || typeof msg !== 'object') return;
 
       if (msg.type === 'RETURN_TO_NEXUS') {
+        emitPortalDebug('RETURN_TO_NEXUS');
         handleReturnOverview();
       } else if (
         msg.type === 'UNIVERSE_CHANGED' &&
@@ -415,6 +428,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
         if (msg.requestId !== requestIdRef.current || !portalInteractive) return;
         const matched = FEATURED_UNIVERSES.find((u) => u.slug === msg.universe);
         if (matched) {
+          emitPortalDebug(`UNIVERSE_CHANGED -> ${matched.slug} (#${msg.requestId})`);
           pendingPortalSwitchSlugRef.current = matched.slug;
           desiredSlugRef.current = matched.slug;
           readyUniverseSlugRef.current = null;
@@ -433,6 +447,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
         if (msg.universe !== desiredSlugRef.current) {
           return;
         }
+        emitPortalDebug(`MASCOT_READY -> ${msg.universe} (#${msg.requestId})`);
         readyUniverseSlugRef.current = msg.universe;
         lastLoadedPortalSlugRef.current = msg.universe;
         pendingPortalSwitchSlugRef.current = null;
@@ -455,6 +470,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
           typeof msg.error === 'string' && msg.error.trim()
             ? msg.error
             : 'Unable to load universe textures. Please retry or return to the Multiverse.';
+        emitPortalDebug(`MASCOT_ERROR (${msg.universe}): ${errorText}`, 'error');
 
         if (portalInteractive) {
           const isRelevantSwitch =

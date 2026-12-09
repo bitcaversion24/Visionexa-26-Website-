@@ -325,6 +325,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
     // 5. HDR Post-Processing Pipeline (Hardware GPUs supporting HalfFloat/Float FBOs)
     let composer: EffectComposer | null = null;
     let bloomPass: UnrealBloomPass | null = null;
+    let outputPass: OutputPass | null = null;
     if (!disableComposer) {
       composer = new EffectComposer(renderer);
       const renderPass = new RenderPass(scene, camera);
@@ -338,7 +339,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       );
       composer.addPass(bloomPass);
 
-      const outputPass = new OutputPass();
+      outputPass = new OutputPass();
       composer.addPass(outputPass);
     }
 
@@ -385,6 +386,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       maxAnisotropy,
       evictInactiveRealms
     );
+    interiorSys.setPixelRatio(lastDpr);
     const warpTunnelSys = createWarpTunnelSystem(textures);
 
     const multiverseGroup = new THREE.Group();
@@ -455,6 +457,8 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
     let totalTraveledLy = 0;
     let smoothedSpeedLy = 0;
     const prevCamPos = new THREE.Vector3().copy(overviewCamPos);
+    const resizeDirScratch = new THREE.Vector3();
+    let lastTelemetryKey = '';
 
     function reportStage(stage: TravelStage) {
       if (lastReportedStage !== stage) {
@@ -629,16 +633,17 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       if (travelPhase === 'overview') {
         camera.fov = responsiveOverviewFov;
         // Preserve current orbit orientation while adjusting radial distance to fit the new aspect ratio
-        const currentDir = camera.position.clone().sub(overviewTarget);
+        resizeDirScratch.copy(camera.position).sub(overviewTarget);
         const desiredDist = overviewCamPos.distanceTo(overviewTarget);
-        if (currentDir.lengthSq() > 0.001) {
-          currentDir.normalize().multiplyScalar(desiredDist);
-          camera.position.copy(overviewTarget).add(currentDir);
+        if (resizeDirScratch.lengthSq() > 0.001) {
+          resizeDirScratch.normalize().multiplyScalar(desiredDist);
+          camera.position.copy(overviewTarget).add(resizeDirScratch);
         }
       }
       camera.updateProjectionMatrix();
       controls.rotateSpeed = isCoarsePointer() ? 0.68 : 0.52;
       renderer.setPixelRatio(nextDpr);
+      interiorSys.setPixelRatio(nextDpr);
       renderer.setSize(w, h);
       if (composer) {
         composer.setSize(w, h);
@@ -740,6 +745,9 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
     }
 
     function tick() {
+      if (isDisposed || isTabHidden || renderer.getContext().isContextLost()) {
+        return;
+      }
       // Pause Cosmic Web WebGL rendering while user is inside the interactive Mascot Portal
       if (travelPhase === 'portal') {
         isLoopPaused = true;
@@ -1316,24 +1324,32 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       totalTraveledLy += instSpeedLy * delta;
 
       telemetryAccumTime += rawDelta;
-      const telemetryInterval = isIOS ? 0.28 : 0.12;
+      const telemetryInterval = isIOS ? 0.28 : 0.16;
       if (!hasEmittedInitialTelemetry || telemetryAccumTime >= telemetryInterval) {
         hasEmittedInitialTelemetry = true;
         telemetryAccumTime = 0;
         const coordScale = isInteriorLit ? 1.85 : 4.2;
-        callbacksRef.current.onTelemetryUpdate?.({
-          fps: latestFps,
-          speedLyPerSec: smoothedSpeedLy,
-          distanceLy,
-          distanceLabel,
-          traveledLy: totalTraveledLy,
-          fovDeg: camera.fov,
-          coords: {
-            x: camera.position.x * coordScale,
-            y: camera.position.y * coordScale,
-            z: camera.position.z * coordScale,
-          },
-        });
+        const cx = Math.round(camera.position.x * coordScale);
+        const cy = Math.round(camera.position.y * coordScale);
+        const cz = Math.round(camera.position.z * coordScale);
+        const fovRound = Math.round(camera.fov);
+        const nextKey = `${latestFps}|${Math.round(smoothedSpeedLy)}|${Math.round(distanceLy)}|${distanceLabel}|${Math.round(totalTraveledLy)}|${fovRound}|${cx}|${cy}|${cz}`;
+        if (nextKey !== lastTelemetryKey) {
+          lastTelemetryKey = nextKey;
+          callbacksRef.current.onTelemetryUpdate?.({
+            fps: latestFps,
+            speedLyPerSec: smoothedSpeedLy,
+            distanceLy,
+            distanceLabel,
+            traveledLy: totalTraveledLy,
+            fovDeg: camera.fov,
+            coords: {
+              x: camera.position.x * coordScale,
+              y: camera.position.y * coordScale,
+              z: camera.position.z * coordScale,
+            },
+          });
+        }
       }
 
       if (disableComposer || !composer) {
@@ -1382,6 +1398,8 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       controls.removeEventListener('start', handleControlStart);
       controls.removeEventListener('end', handleControlEnd);
       controls.dispose();
+      bloomPass?.dispose();
+      outputPass?.dispose();
       composer?.dispose();
       galaxiesSys.dispose();
       filamentsSys.dispose();

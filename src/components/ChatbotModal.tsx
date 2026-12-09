@@ -17,9 +17,29 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { answerQuery, type Card } from './structuredEngine';
-import { loadKnowledge } from './liveKnowledge';
-import { askAI, type ChatHistory } from './aiChat';
+import type { Card } from './structuredEngine';
+import type { ChatHistory } from './aiChat';
+
+let chatRuntimePromise: Promise<{
+  answerQuery: typeof import('./structuredEngine').answerQuery;
+  loadKnowledge: typeof import('./liveKnowledge').loadKnowledge;
+  askAI: typeof import('./aiChat').askAI;
+}> | null = null;
+
+function loadChatRuntime() {
+  if (!chatRuntimePromise) {
+    chatRuntimePromise = Promise.all([
+      import('./structuredEngine'),
+      import('./liveKnowledge'),
+      import('./aiChat'),
+    ]).then(([structured, knowledge, ai]) => ({
+      answerQuery: structured.answerQuery,
+      loadKnowledge: knowledge.loadKnowledge,
+      askAI: ai.askAI,
+    }));
+  }
+  return chatRuntimePromise;
+}
 
 type Sender = 'bot' | 'user';
 type ChatMessage = {
@@ -228,6 +248,7 @@ export const ChatbotModal: React.FC = () => {
 
   useEffect(() => {
     if (isOpen) {
+      void loadChatRuntime();
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isThinking, isOpen]);
@@ -285,6 +306,7 @@ export const ChatbotModal: React.FC = () => {
 
     void (async () => {
       try {
+        const [{ answerQuery, loadKnowledge, askAI }] = await Promise.all([loadChatRuntime()]);
         const data = await loadKnowledge();
         if (token !== requestRef.current) return;
 
@@ -344,6 +366,8 @@ export const ChatbotModal: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
+        onMouseEnter={() => void loadChatRuntime()}
+        onFocus={() => void loadChatRuntime()}
         className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-6 sm:right-6 z-40 w-[54px] h-[54px] rounded-full bg-[#080B11] border border-[#55D9F4]/45 text-[#55D9F4] hover:bg-[#0D1119] hover:border-[#55D9F4]/80 hover:text-[#E8EDF5] shadow-lg shadow-black/50 flex items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#55D9F4]/60"
         aria-label={isOpen ? 'Close BitCA AI' : 'Open BitCA AI'}
         aria-expanded={isOpen}

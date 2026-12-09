@@ -453,14 +453,17 @@ export default function BoxCarousel(props: Props) {
 
     const wrapperRef = useRef<HTMLDivElement | null>(null)
     const isHoveredRef = useRef(false)
-    const isInViewportRef = useRef(true)
+    const [isInViewport, setIsInViewport] = useState(true)
+    const [isPageVisible, setIsPageVisible] = useState(
+        typeof document === "undefined" ? true : !document.hidden
+    )
 
     useEffect(() => {
         const el = wrapperRef.current
         if (!el || typeof IntersectionObserver === "undefined") return
         const observer = new IntersectionObserver(
             ([entry]) => {
-                isInViewportRef.current = Boolean(entry?.isIntersecting)
+                setIsInViewport(Boolean(entry?.isIntersecting))
             },
             { threshold: 0.05 }
         )
@@ -468,25 +471,26 @@ export default function BoxCarousel(props: Props) {
         return () => observer.disconnect()
     }, [])
 
+    useEffect(() => {
+        const onVisibilityChange = () => setIsPageVisible(!document.hidden)
+        document.addEventListener("visibilitychange", onVisibilityChange)
+        return () => document.removeEventListener("visibilitychange", onVisibilityChange)
+    }, [])
+
     // ---- Autoplay ---------------------------------------------------------
     // Cadence comes entirely from `ease`: a short poll fires the next move
     // only when visible, active, and no animation is in flight.
     useEffect(() => {
-        if (isStatic) return
-        if (!autoPlay) return
-        if (prefersReducedMotion) return
-        if (itemCount <= 1) return
+        if (isStatic || !autoPlay || prefersReducedMotion || itemCount <= 1 || !isInViewport || !isPageVisible) {
+            return
+        }
         const id = window.setInterval(() => {
-            if (
-                !isAnimatingRef.current &&
-                isInViewportRef.current &&
-                !document.hidden
-            ) {
+            if (!isAnimatingRef.current) {
                 navigate("next")
             }
         }, 200)
         return () => window.clearInterval(id)
-    }, [isStatic, autoPlay, prefersReducedMotion, navigate, itemCount])
+    }, [isStatic, autoPlay, prefersReducedMotion, navigate, itemCount, isInViewport, isPageVisible])
 
     useEffect(() => {
         if (isStatic) return

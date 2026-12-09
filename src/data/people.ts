@@ -16,7 +16,7 @@ export const ARCHITECTS: Architect[] = [
     firstName: 'hemlata',
     title: 'Vice Chancellor, HSNC University',
     category: 'Incharges',
-    image: '/people-opt/hemlata.jpeg',
+    image: '/people-opt/hemlata.webp',
     initials: 'HB',
   },
   {
@@ -25,7 +25,7 @@ export const ARCHITECTS: Architect[] = [
     firstName: 'shalini',
     title: 'Vice Principal, KC College',
     category: 'Incharges',
-    image: '/people-opt/shalini.png',
+    image: '/people-opt/shalini.webp',
     initials: 'SS',
   },
   {
@@ -34,7 +34,7 @@ export const ARCHITECTS: Architect[] = [
     firstName: 'tejashree',
     title: 'Principal, KC College',
     category: 'Incharges',
-    image: '/people-opt/tejshree.png',
+    image: '/people-opt/tejashree.webp',
     initials: 'TS',
   },
   {
@@ -43,7 +43,7 @@ export const ARCHITECTS: Architect[] = [
     firstName: 'ritika',
     title: 'Vice Principal, KC College',
     category: 'Incharges',
-    image: '/people-opt/ritika.png',
+    image: '/people-opt/ritika.webp',
     initials: 'RP',
   },
   {
@@ -52,7 +52,7 @@ export const ARCHITECTS: Architect[] = [
     firstName: 'geeta',
     title: 'Coordinator, Dept. of Computer Applications\nConvenor, Visionexa’26',
     category: 'Incharges',
-    image: '/people-opt/geeta.png',
+    image: '/people-opt/geeta.webp',
     initials: 'GB',
   },
 

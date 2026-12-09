@@ -12,6 +12,7 @@ interface SpinEntry {
 interface BuiltUniverseSpace {
   group: THREE.Group;
   shaderMaterials: THREE.ShaderMaterial[];
+  starMaterials: THREE.ShaderMaterial[];
   revealMaterials: { mat: THREE.Material; baseOpacity: number }[];
   spinners: SpinEntry[];
   disposables: { dispose: () => void }[];
@@ -21,6 +22,7 @@ export interface InteriorUniversesSystem {
   container: THREE.Group;
   showUniverse: (index: number | null, initialReveal?: number) => void;
   setReveal: (progress: number) => void;
+  setPixelRatio: (dpr: number) => void;
   update: (elapsedTime: number, delta: number) => void;
   dispose: () => void;
 }
@@ -401,12 +403,12 @@ function createAstrophotographySkyDome(
  *    Directly captures Reference Photo 1: razor-sharp 1-3px pinpoint stars + cobalt-blue jewels
  * ============================================================================ */
 
-function createAstrophotographyStarMaterial(): THREE.ShaderMaterial {
+function createAstrophotographyStarMaterial(pixelRatio = Math.min(window.devicePixelRatio || 1, 2)): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
       uReveal: { value: 1 },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uPixelRatio: { value: pixelRatio },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -898,10 +900,12 @@ function buildPinpointStarfieldAndOpenClusters(
   profile: UniverseAstroProfile,
   textures: interfaceTextureSet,
   rand: () => number,
-  realm: BuiltUniverseSpace
+  realm: BuiltUniverseSpace,
+  pixelRatio: number
 ) {
-  const starMat = createAstrophotographyStarMaterial();
+  const starMat = createAstrophotographyStarMaterial(pixelRatio);
   realm.shaderMaterials.push(starMat);
+  realm.starMaterials.push(starMat);
   realm.disposables.push(starMat);
 
   // 1. Main 3D Pinpoint Volumetric Starfield
@@ -1071,11 +1075,18 @@ function buildPhotorealisticGalaxies(
   textures: interfaceTextureSet,
   sharedPlane: THREE.PlaneGeometry,
   rand: () => number,
-  realm: BuiltUniverseSpace
+  realm: BuiltUniverseSpace,
+  pixelRatio: number
 ) {
-  const starMat = createAstrophotographyStarMaterial();
+  const starMat = createAstrophotographyStarMaterial(pixelRatio);
   realm.shaderMaterials.push(starMat);
+  realm.starMaterials.push(starMat);
   realm.disposables.push(starMat);
+  const cInner = new THREE.Color();
+  const cOuter = new THREE.Color();
+  const cOuterTint = new THREE.Color(0x93c5fd);
+  const cCore = new THREE.Color();
+  const cTmp = new THREE.Color();
 
   const galaxyTotal = profile.galaxyCount;
   for (let i = 0; i < galaxyTotal; i++) {
@@ -1141,10 +1152,9 @@ function buildPhotorealisticGalaxies(
       const sBright = new Float32Array(sCount);
       const sPhase = new Float32Array(sCount);
 
-      const cInner = new THREE.Color(scheme.innerArmHex);
-      const cOuter = new THREE.Color(scheme.outerArmHex).lerp(new THREE.Color(0x93c5fd), 0.45);
-      const cCore = new THREE.Color(scheme.coreHex);
-      const tmp = new THREE.Color();
+      cInner.setHex(scheme.innerArmHex);
+      cOuter.setHex(scheme.outerArmHex).lerp(cOuterTint, 0.45);
+      cCore.setHex(scheme.coreHex);
 
       for (let s = 0; s < sCount; s++) {
         const arm = s % scheme.armCount;
@@ -1155,10 +1165,10 @@ function buildPhotorealisticGalaxies(
         sPos[s * 3 + 1] = Math.sin(ang) * rad * (isEdgeOn ? 0.34 : 1.0);
         sPos[s * 3 + 2] = (rand() - 0.5) * scale * 0.05;
 
-        tmp.copy(cCore).lerp(cInner, Math.min(1, t * 1.4)).lerp(cOuter, Math.max(0, t - 0.45));
-        sCol[s * 3] = tmp.r;
-        sCol[s * 3 + 1] = tmp.g;
-        sCol[s * 3 + 2] = tmp.b;
+        cTmp.copy(cCore).lerp(cInner, Math.min(1, t * 1.4)).lerp(cOuter, Math.max(0, t - 0.45));
+        sCol[s * 3] = cTmp.r;
+        sCol[s * 3 + 1] = cTmp.g;
+        sCol[s * 3 + 2] = cTmp.b;
         sSize[s] = 0.8 + rand() * 1.0;
         sBright[s] = 0.35 + rand() * 0.55;
         sPhase[s] = rand() * Math.PI * 2;
@@ -1364,12 +1374,20 @@ export function createInteriorUniversesSystem(
   container.visible = false;
 
   const builtRealms = new Map<number, BuiltUniverseSpace>();
+  const maxCachedRealms = evictInactiveRealms ? 1 : 2;
   const sharedSkySphere = new THREE.SphereGeometry(920, 48, 32);
   const sharedPlane = new THREE.PlaneGeometry(1, 1);
   const sharedSphere = new THREE.SphereGeometry(1, 32, 24);
 
   let activeIndex: number | null = null;
   let currentReveal = 0;
+  let currentPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+  function disposeRealmEntry(key: number, realm: BuiltUniverseSpace) {
+    container.remove(realm.group);
+    realm.disposables.forEach((d) => d.dispose());
+    builtRealms.delete(key);
+  }
 
   function buildRealm(dest: UniverseDestination): BuiltUniverseSpace {
     const profile = UNIVERSE_ASTRO_PROFILES[dest.heroType];
@@ -1379,6 +1397,7 @@ export function createInteriorUniversesSystem(
     const realm: BuiltUniverseSpace = {
       group,
       shaderMaterials: [],
+      starMaterials: [],
       revealMaterials: [],
       spinners: [],
       disposables: [],
@@ -1402,10 +1421,10 @@ export function createInteriorUniversesSystem(
     group.add(starRim);
 
     // 3. Pinpoint Astrophotography Stars & Pleiades Open Clusters
-    buildPinpointStarfieldAndOpenClusters(group, profile, textures, rand, realm);
+    buildPinpointStarfieldAndOpenClusters(group, profile, textures, rand, realm, currentPixelRatio);
 
     // 4. Photorealistic Andromeda/Sombrero/Spiral Galaxies with Real Dark Dust Lanes & Dwarf Satellites
-    buildPhotorealisticGalaxies(group, profile, textures, sharedPlane, rand, realm);
+    buildPhotorealisticGalaxies(group, profile, textures, sharedPlane, rand, realm, currentPixelRatio);
 
     // 5. Relativistic Black Holes, Veil Remnants, Comets, Dark Asteroids & Central Wormhole
     buildDeepSpaceObjects(group, profile, sharedPlane, sharedSphere, rand, realm);
@@ -1437,6 +1456,15 @@ export function createInteriorUniversesSystem(
     applyRevealToRealm(realm, currentReveal);
   }
 
+  function setPixelRatio(dpr: number) {
+    currentPixelRatio = dpr;
+    builtRealms.forEach((realm) => {
+      for (let i = 0; i < realm.starMaterials.length; i++) {
+        realm.starMaterials[i].uniforms.uPixelRatio.value = dpr;
+      }
+    });
+  }
+
   function showUniverse(index: number | null, initialReveal = 1.0) {
     if (activeIndex !== null) {
       const prev = builtRealms.get(activeIndex);
@@ -1446,28 +1474,27 @@ export function createInteriorUniversesSystem(
     activeIndex = index;
     if (index === null) {
       if (evictInactiveRealms && builtRealms.size > 0) {
-        builtRealms.forEach((realm) => {
-          container.remove(realm.group);
-          realm.disposables.forEach((d) => d.dispose());
-        });
-        builtRealms.clear();
+        for (const [key, realm] of Array.from(builtRealms.entries())) {
+          disposeRealmEntry(key, realm);
+        }
       }
       container.visible = false;
       return;
     }
 
-    if (evictInactiveRealms) {
-      for (const [key, existing] of builtRealms.entries()) {
-        if (key !== index) {
-          container.remove(existing.group);
-          existing.disposables.forEach((d) => d.dispose());
-          builtRealms.delete(key);
-        }
-      }
-    }
-
     let realm = builtRealms.get(index);
-    if (!realm) {
+    if (realm) {
+      // Refresh LRU position
+      builtRealms.delete(index);
+      builtRealms.set(index, realm);
+    } else {
+      while (builtRealms.size >= maxCachedRealms) {
+        const oldestKey = builtRealms.keys().next().value;
+        if (oldestKey === undefined) break;
+        const oldestRealm = builtRealms.get(oldestKey);
+        if (oldestRealm) disposeRealmEntry(oldestKey, oldestRealm);
+        else builtRealms.delete(oldestKey);
+      }
       const dest = destinations[index];
       if (!dest) return;
       realm = buildRealm(dest);
@@ -1513,6 +1540,7 @@ export function createInteriorUniversesSystem(
     container,
     showUniverse,
     setReveal,
+    setPixelRatio,
     update,
     dispose,
   };

@@ -88,9 +88,19 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
     [isStatic, totalSlides]
   );
 
+  const [isPageVisible, setIsPageVisible] = useState(
+    typeof document === 'undefined' ? true : !document.hidden
+  );
+
+  useEffect(() => {
+    const onVisibilityChange = () => setIsPageVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
   // Smart Autoplay Timer Reset — pauses completely when off-screen or tab is hidden
   useEffect(() => {
-    if (isStatic || !autoplay || !isVisible || totalSlides < 2) return;
+    if (isStatic || !autoplay || !isVisible || !isPageVisible || totalSlides < 2) return;
     const delaySec = transition?.delay ?? (autoplayInterval ? autoplayInterval / 1000 : 3.5);
     const ms = Math.max(0.3, delaySec) * 1000;
     const dir = autoplayDirection === 'leftToRight' ? -1 : 1;
@@ -102,6 +112,7 @@ export const Smooth3DSlideshow: React.FC<Smooth3DSlideshowProps> = ({
     isStatic,
     autoplay,
     isVisible,
+    isPageVisible,
     autoplayDirection,
     transition?.delay,
     autoplayInterval,

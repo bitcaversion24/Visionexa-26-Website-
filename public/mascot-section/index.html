@@ -6,7 +6,6 @@
 <title>MULTIVERSE 404 — Reality Not Found</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/techverse-bg.webp"><link rel="preload" as="image" href="assets/tech.webp">
 <style>
 :root{color-scheme:dark;--accent:#42d9ff;--accent-rgb:66,217,255;--bg:#050912;--panel:rgba(5,12,24,.76);--line:rgba(176,220,255,.16);--muted:#9aafc4;--ease:cubic-bezier(.2,.75,.2,1)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:#f4f8ff;font-family:Rajdhani,Arial,sans-serif}button{font:inherit;color:inherit}button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}#world{position:fixed;inset:0;z-index:0;cursor:grab;touch-action:none;transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}#world.dragging{cursor:grabbing}#world canvas{display:block;width:100%;height:100%;transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}.ambient{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 56%,transparent 25%,rgba(2,5,12,.28) 75%,rgba(2,5,12,.76) 100%),linear-gradient(180deg,rgba(3,7,15,.5),transparent 25%,transparent 70%,rgba(3,7,15,.66))}.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
@@ -213,6 +212,7 @@ const isConstrainedMobile=coarse||/iPad|iPhone|iPod/i.test(navigator.userAgent||
 let isConstrainedDevice=isConstrainedMobile;
 let maxCachedUniverses=isConstrainedMobile?2:4;
 let lastResizeW=0,lastResizeH=0,lastResizeDpr=0,contextLost=false,isDisposed=false,intentionalContextLoss=false;
+let cachedMascotLayout=null;
 let bgTransitionMat=null,mascotOutMesh=null,mascotOutMat=null,mascotInMat=null;
 let onContextLostHandler=null,onContextRestoredHandler=null;
 const portalMorph={active:false,startTime:0,duration:820,fromId:'techverse',toId:'techverse',uiUpdated:false,fromYaw:0,fromPitch:0,reqId:0};
@@ -305,24 +305,29 @@ function getBaseFov(){
 }
 
 function getMascotLayout(){
+  if(cachedMascotLayout)return cachedMascotLayout;
   const w=innerWidth,h=Math.max(1,innerHeight);
   const aspect=w/h;
   if(w>=1024&&h>=680){
     const ultraScale=aspect>2.15?Math.max(0.88,2.15/aspect):1.0;
-    return{scale:ultraScale,yOffset:(1.0-ultraScale)*1.2};
+    cachedMascotLayout={scale:ultraScale,yOffset:(1.0-ultraScale)*1.2};
+    return cachedMascotLayout;
   }
   if(aspect<0.85){
     const scale=Math.min(1.0,Math.max(0.62,aspect*1.38));
     const yOffset=(1.0-scale)*3.9+1.35;
-    return{scale,yOffset};
+    cachedMascotLayout={scale,yOffset};
+    return cachedMascotLayout;
   }
   if(h<600){
     const scale=Math.min(1.0,Math.max(0.55,h/680));
     const yOffset=(1.0-scale)*2.2;
-    return{scale,yOffset};
+    cachedMascotLayout={scale,yOffset};
+    return cachedMascotLayout;
   }
   const scale=Math.min(1.0,Math.max(0.78,w/1100));
-  return{scale,yOffset:(1.0-scale)*1.6};
+  cachedMascotLayout={scale,yOffset:(1.0-scale)*1.6};
+  return cachedMascotLayout;
 }
 
 function toggleHud(force){
@@ -716,12 +721,14 @@ function resize(force=false){
   const w=Math.max(1,Math.round(vv?vv.width:innerWidth)),h=Math.max(1,Math.round(vv?vv.height:innerHeight));
   const nextDpr=Math.min(devicePixelRatio||1,isConstrainedDevice?1.0:1.35);
   if(!force&&w===lastResizeW&&h===lastResizeH&&Math.abs(nextDpr-lastResizeDpr)<0.001)return;
+  const dprChanged=Math.abs(nextDpr-lastResizeDpr)>=0.001;
   lastResizeW=w;lastResizeH=h;lastResizeDpr=nextDpr;
+  cachedMascotLayout=null;
   camera.aspect=w/h;
   camera.fov=getBaseFov();
   camera.updateProjectionMatrix();
   if(bgTransitionMat)bgTransitionMat.uniforms.uAspect.value=w/h;
-  renderer.setPixelRatio(nextDpr);
+  if(dprChanged||force)renderer.setPixelRatio(nextDpr);
   renderer.setSize(w,h);
   if(mascotMesh&&DATA[active]){
     const layout=getMascotLayout();

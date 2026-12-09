@@ -349,29 +349,23 @@
   background: #06b6d4;
 }
 
-/* Zero-gravity ambient float for What We Do poster fan */
-@keyframes zero-g-float {
+/* GPU-composited ambient float for About BitCA logo (pauses off-screen via inline animationPlayState) */
+@keyframes bitca-logo-float {
   0%, 100% {
     transform: translate3d(0, 0px, 0);
   }
   50% {
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -8px, 0);
   }
 }
 
-.fan-card-float {
-  animation-name: zero-g-float;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-
-.fan-card-float:hover {
-  animation-play-state: paused !important;
+.bitca-logo-float {
+  animation: bitca-logo-float 6s ease-in-out infinite;
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fan-card-float {
+  .bitca-logo-float {
     animation: none !important;
   }
 }

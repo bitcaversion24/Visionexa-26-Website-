@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
 
 export const AboutBitCA: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -11,33 +10,36 @@ export const AboutBitCA: React.FC = () => {
     if (!logoWrapper) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      logoWrapper.style.animationPlayState = 'paused';
+      return;
+    }
 
-    // Subtle GPU-accelerated GSAP float animation, paused when off-screen
-    const floatTween = gsap.to(logoWrapper, {
-      y: -8,
-      duration: 3.0,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-      force3D: true,
-    });
+    let isInView = false;
+    const syncPlayback = () => {
+      logoWrapper.style.animationPlayState = isInView && !document.hidden ? 'running' : 'paused';
+    };
 
     let observer: IntersectionObserver | null = null;
     if (section && typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) floatTween.resume();
-          else floatTween.pause();
+          isInView = Boolean(entry?.isIntersecting);
+          syncPlayback();
         },
         { threshold: 0.01 }
       );
       observer.observe(section);
+    } else {
+      isInView = true;
+      syncPlayback();
     }
+
+    document.addEventListener('visibilitychange', syncPlayback);
 
     return () => {
       observer?.disconnect();
-      floatTween.kill();
+      document.removeEventListener('visibilitychange', syncPlayback);
     };
   }, []);
 
@@ -51,7 +53,7 @@ export const AboutBitCA: React.FC = () => {
           <div className="lg:col-span-5 flex justify-center lg:justify-start">
             <div
               ref={logoWrapperRef}
-              className="relative w-60 sm:w-72 md:w-80 aspect-square flex items-center justify-center"
+              className="bitca-logo-float relative w-60 sm:w-72 md:w-80 aspect-square flex items-center justify-center"
             >
               <img
                 src="/bitca logo.jpeg"
