@@ -553,7 +553,7 @@ export default function MultiversePage({ onReturnHome }: MultiversePageProps) {
           type="button"
           onClick={onReturnHome}
           aria-label="Return to Home Page"
-          title="Return to BitCa v2.4 Home Page"
+          title="Return to BitCA v2.4 Home Page"
           className={`fixed top-[max(0.65rem,env(safe-area-inset-top))] left-[max(0.6rem,env(safe-area-inset-left))] sm:top-[max(0.95rem,env(safe-area-inset-top))] sm:left-[max(0.9rem,env(safe-area-inset-left))] z-20 transform-gpu inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2 rounded-full bg-[#071122]/80 backdrop-blur-2xl hover:bg-[#0d1d38]/90 border border-white/40 text-white hover:border-[#00D9FF] shadow-[0_10px_28px_rgba(0,0,0,0.65),0_0_16px_rgba(0,217,255,0.2),inset_0_1px_1px_rgba(255,255,255,0.28)] text-[11px] sm:text-xs font-['Space_Mono'] font-bold tracking-[0.14em] uppercase transition-all duration-300 active:scale-95 cursor-pointer ${
             showCosmicNav
               ? 'opacity-100 translate-y-0 pointer-events-auto'

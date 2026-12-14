@@ -19,7 +19,7 @@ export const Navbar: React.FC = () => {
           href="#hero"
           className="font-['Orbitron'] text-sm font-bold tracking-wider text-white hover:text-[#06b6d4] transition-colors select-none whitespace-nowrap shrink-0"
         >
-          BitCa v2.4
+          BitCA v2.4
         </a>
 
         {/* Desktop Navigation Links */}

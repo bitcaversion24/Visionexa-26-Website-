@@ -57,7 +57,7 @@ export const AboutBitCA: React.FC = () => {
             >
               <img
                 src="/bitca logo.jpeg"
-                alt="BitCa v2.4"
+                alt="BitCA v2.4"
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-contain drop-shadow-[0_0_24px_rgba(6,182,212,0.35)]"
@@ -80,13 +80,13 @@ export const AboutBitCA: React.FC = () => {
                   DEPARTMENT OF COMPUTER APPLICATIONS
                 </span>
                 <h2 className="font-['Orbitron'] font-bold text-3xl sm:text-4xl text-[#ffffff] tracking-wide">
-                  About BitCa v2.4
+                  About BitCA v2.4
                 </h2>
               </div>
 
               <p className="font-['Plus_Jakarta_Sans'] text-base text-white leading-relaxed">
-                BitCa v2.4 is the official tech club of the Department of Computer Applications at K.C. College, under HSNC University. We are a community of passionate tech enthusiasts dedicated to exploring the ever-evolving world of technology, with a primary focus on Artificial Intelligence, emerging technologies, and hands-on technical learning.
-We regularly organize interactive workshops, seminars, and events on topics like AI, Cybersecurity, Web Development, and Data Science. At BitCa v2.4, we encourage innovation and knowledge sharing to prepare students for the tech-driven future. Whether you're a beginner or an advanced learner, BitCa v2.4 is the place for you to innovate, explore, and create.
+                BitCA v2.4 is the official tech club of the Department of Computer Applications at K.C. College, under HSNC University. We are a community of passionate tech enthusiasts dedicated to exploring the ever-evolving world of technology, with a primary focus on Artificial Intelligence, emerging technologies, and hands-on technical learning.
+We regularly organize interactive workshops, seminars, and events on topics like AI, Cybersecurity, Web Development, and Data Science. At BitCA v2.4, we encourage innovation and knowledge sharing to prepare students for the tech-driven future. Whether you're a beginner or an advanced learner, BitCA v2.4 is the place for you to innovate, explore, and create.
               </p>
             </div>
           </div>

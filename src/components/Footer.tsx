@@ -16,10 +16,10 @@ export const Footer: React.FC = () => {
             MULTIVERSE 404
           </span>
           <p className="font-['Plus_Jakarta_Sans'] text-xs text-[#94a3b8] max-w-sm leading-relaxed">
-            The official annual technology symposium presented by BitCa v2.4. Department of Computer Applications, K.C. College, HSNC University.
+            The official annual technology symposium presented by BitCA v2.4. Department of Computer Applications, K.C. College, HSNC University.
           </p>
           <p className="font-['Space_Mono'] text-[11px] text-[#94a3b8]/70">
-            © 2026 BitCa v2.4 Tech Club. All dimensions reserved.
+            © 2026 BitCA v2.4 Tech Club. All dimensions reserved.
           </p>
         </div>
 
@@ -29,7 +29,7 @@ export const Footer: React.FC = () => {
             ORIGIN
           </a>
           <a href="#about" className="hover:text-white transition-colors">
-            ABOUT BitCa v2.4
+            ABOUT BitCA v2.4
           </a>
           <a href="#people" className="hover:text-white transition-colors">
             THE ARCHITECTS

@@ -69,7 +69,7 @@ export const WhatWeDo: React.FC = () => {
           className="bg-[#050810]/90 border border-[#06b6d4]/30 p-6 sm:p-8 rounded-xl shadow-2xl text-center max-w-3xl mx-auto mb-12 space-y-3"
         >
           <span className="font-['Space_Mono'] text-xs tracking-widest text-[#94a3b8] block">
-            BitCa v2.4 ACTIVITIES
+            BitCA v2.4 ACTIVITIES
           </span>
           <h2 className="font-['Orbitron'] font-bold text-3xl sm:text-4xl text-white tracking-wide">
             What We Do
