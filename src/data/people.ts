@@ -9,7 +9,7 @@ export const SECTIONS: { title: string; category: PersonCategory }[] = [
 ];
 
 export const ARCHITECTS: Architect[] = [
-  // --- INCHARGES (5) ---
+  // --- INCHARGES (6) ---
   {
     id: 'inc-1',
     name: 'Dr. Hemlata K Baghla',
@@ -48,6 +48,15 @@ export const ARCHITECTS: Architect[] = [
   },
   {
     id: 'inc-5',
+    name: 'Dilip Ramrakhyani',
+    firstName: 'dilip',
+    title: 'Vice Principal, Assistant Teacher',
+    category: 'Incharges',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_11.12.54_AM_2ac70e81.jpeg',
+    initials: 'DR',
+  },
+  {
+    id: 'inc-6',
     name: 'Dr. Geeta N Brijwani',
     firstName: 'geeta',
     title: 'Coordinator, Dept. of Computer Applications\nConvenor, Visionexa’26',
@@ -229,6 +238,16 @@ export const ARCHITECTS: Architect[] = [
     initials: 'KD',
   },
   {
+    id: 'hod-18',
+    name: 'Samridhi Singh',
+    firstName: 'samridhi',
+    title: 'Head of Department',
+    role: 'Décor',
+    category: 'Heads of Department',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_11.24.03_AM_1d44a6b5.jpeg',
+    initials: 'SS',
+  },
+  {
     id: 'hod-4',
     name: 'Dilpreet Kaur Gill',
     firstName: 'dilpreet',
@@ -299,24 +318,14 @@ export const ARCHITECTS: Architect[] = [
     initials: 'LK',
   },
   {
-    id: 'hod-11',
-    name: 'Karishma Gangaramani',
-    firstName: 'karishma',
+    id: 'hod-19',
+    name: 'Dhruvi Dubariya',
+    firstName: 'dhruvi',
     title: 'Head of Department',
-    role: 'Creative Writing',
+    role: 'Creatives',
     category: 'Heads of Department',
-    image: '/people-opt/karishma.webp',
-    initials: 'KG',
-  },
-  {
-    id: 'hod-12',
-    name: 'Sanjivani Pandey',
-    firstName: 'sanjivani',
-    title: 'Head of Department',
-    role: 'Creative Writing',
-    category: 'Heads of Department',
-    image: '/people-opt/sanjivani.webp',
-    initials: 'SP',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_11.24.36_AM_9b3445ed.jpeg',
+    initials: 'DD',
   },
   {
     id: 'hod-13',
