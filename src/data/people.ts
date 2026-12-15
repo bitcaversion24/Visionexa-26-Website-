@@ -206,7 +206,7 @@ export const ARCHITECTS: Architect[] = [
     initials: 'AS',
   },
 
-  // --- HEADS OF DEPARTMENT (17) ---
+  // --- HEADS OF DEPARTMENT (18) ---
   {
     id: 'hod-1',
     name: 'Zainab Ghadiali',
@@ -346,6 +346,16 @@ export const ARCHITECTS: Architect[] = [
     category: 'Heads of Department',
     image: '/people-opt/sakina.webp',
     initials: 'SD',
+  },
+  {
+    id: 'hod-20',
+    name: 'Kanishka Kataria',
+    firstName: 'kanishka',
+    title: 'Head of Department',
+    role: 'Public Relations',
+    category: 'Heads of Department',
+    image: '/assets/aistudio/WhatsApp_Image_2026-12-15_at_11.53.12_AM_c794a7e6.jpeg',
+    initials: 'KK',
   },
   {
     id: 'hod-15',

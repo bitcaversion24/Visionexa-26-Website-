@@ -6,6 +6,8 @@ import { GlitchCharReveal } from './GlitchCharReveal';
 
 interface HeroProps {
   soundEnabled: boolean;
+  onRegister?: () => void;
+  onPrefetchPortal?: () => void;
 }
 
 function isAffectedWebKit(): boolean {
@@ -20,7 +22,11 @@ function isAffectedWebKit(): boolean {
   return isIOS || isSafariWebKit;
 }
 
-export const Hero: React.FC<HeroProps> = ({ soundEnabled }) => {
+export const Hero: React.FC<HeroProps> = ({
+  soundEnabled,
+  onRegister,
+  onPrefetchPortal,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [glitchTick, setGlitchTick] = useState(0);
   const omitWrapperDropShadow = isAffectedWebKit();
@@ -197,11 +203,20 @@ export const Hero: React.FC<HeroProps> = ({ soundEnabled }) => {
             <span>→</span>
           </a>
           <a
-            href="#about"
-            className="w-[225px] sm:w-auto px-6 sm:px-8 py-3 sm:py-3.5 text-center text-[11px] sm:text-sm font-['Space_Mono'] font-bold tracking-[0.18em] sm:tracking-[0.2em] uppercase bg-[#050810]/90 hover:bg-[#0d1526] border border-white/15 text-[#F2F7FF] rounded-full transition-all duration-200 inline-flex items-center justify-center gap-2"
+            href="#techverse"
+            onClick={(e) => {
+              e.preventDefault();
+              if (soundEnabled) playCyberGlitchSound();
+              onRegister?.();
+            }}
+            onMouseEnter={() => {
+              onPrefetchPortal?.();
+              if (soundEnabled) playCyberGlitchSound();
+            }}
+            onFocus={() => onPrefetchPortal?.()}
+            className="w-[225px] sm:w-auto px-6 sm:px-8 py-3 sm:py-3.5 text-center text-[11px] sm:text-sm font-['Space_Mono'] font-bold tracking-[0.18em] sm:tracking-[0.2em] uppercase bg-[#050810]/90 hover:bg-[#0d1526] border border-white/15 text-[#F2F7FF] rounded-full transition-all duration-200 inline-flex items-center justify-center cursor-pointer"
           >
-            <span>EXPLORE</span>
-            <span>↓</span>
+            <span>REGISTER</span>
           </a>
         </div>
 

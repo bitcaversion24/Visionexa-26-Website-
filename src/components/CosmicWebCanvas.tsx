@@ -53,6 +53,7 @@ interface CosmicWebCanvasProps {
   config: SimulationConfig;
   activeUniverseIndex: number | null;
   travelTrigger: number;
+  initialPortalUniverseIndex?: number | null;
   syncedPortalUniverseIndex?: number | null;
   selectedGalaxy: GalaxyNodeData | null;
   hoveredGalaxy: GalaxyNodeData | null;
@@ -100,6 +101,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
   config,
   activeUniverseIndex,
   travelTrigger,
+  initialPortalUniverseIndex = null,
   syncedPortalUniverseIndex,
   onFpsUpdate,
   onTelemetryUpdate,
@@ -116,6 +118,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
   configRef.current = config;
 
   const pendingUniverseOnInitRef = useRef<number | null>(null);
+  const initialPortalUniverseIndexRef = useRef<number | null>(initialPortalUniverseIndex);
 
   const callbacksRef = useRef({
     onFpsUpdate,
@@ -599,7 +602,7 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       },
     };
 
-    if (!isSoftwareGl && !isIOS) {
+    if (!isSoftwareGl && !isIOS && initialPortalUniverseIndexRef.current === null) {
       renderer.compile(scene, camera);
     }
 
@@ -1376,12 +1379,29 @@ export const CosmicWebCanvas: React.FC<CosmicWebCanvasProps> = React.memo(({
       const queuedIdx = pendingUniverseOnInitRef.current;
       pendingUniverseOnInitRef.current = null;
       travelToUniverse(queuedIdx);
+    } else if (initialPortalUniverseIndexRef.current !== null) {
+      const startIdx = initialPortalUniverseIndexRef.current;
+      travelPhase = 'portal';
+      currentUniverseIdx = startIdx;
+      targetUniverseIdx = startIdx;
+      hasEnteredHyperspace = true;
+      hasSwitchedInterior = true;
+      multiverseGroup.visible = false;
+      interiorSys.showUniverse(startIdx, 1.0);
+      controls.enabled = false;
+      controls.autoRotate = false;
+      isLoopPaused = true;
+      lastReportedStage = 'portal';
+      callbacksRef.current.onTravelStageChange?.('portal');
+      callbacksRef.current.onTravelStateChange?.(false);
     }
 
-    if (!isIOS) {
-      renderImmediate();
+    if (!isLoopPaused) {
+      if (!isIOS) {
+        renderImmediate();
+      }
+      frameId = requestAnimationFrame(tick);
     }
-    frameId = requestAnimationFrame(tick);
 
     cleanupScene = () => {
       isDisposed = true;

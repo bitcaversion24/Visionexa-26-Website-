@@ -12,10 +12,15 @@ import CosmicCanvas from '../components/CosmicCanvas';
 
 interface HomePageProps {
   onBreachPortal: () => void;
+  onEnterTechverse?: () => void;
   onPrefetchPortal?: () => void;
 }
 
-export const HomePage: React.FC<HomePageProps> = ({ onBreachPortal, onPrefetchPortal }) => {
+export const HomePage: React.FC<HomePageProps> = ({
+  onBreachPortal,
+  onEnterTechverse,
+  onPrefetchPortal,
+}) => {
   const [soundEnabled] = useState(false);
 
   // 3D Canvas Scroll Tracking Refs
@@ -56,7 +61,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onBreachPortal, onPrefetchPo
         <Navbar />
 
         <main className="flex-1">
-          <Hero soundEnabled={soundEnabled} />
+          <Hero
+            soundEnabled={soundEnabled}
+            onRegister={onEnterTechverse}
+            onPrefetchPortal={onPrefetchPortal}
+          />
           <AboutBitCA />
           <VisionexaSections />
           <PeopleGallery soundEnabled={soundEnabled} />
