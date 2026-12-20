@@ -6,6 +6,7 @@ import { VisionexaSections } from '../components/visionexa/VisionexaSections';
 import { PeopleGallery } from '../components/PeopleGallery';
 import { EventsPortal } from '../components/EventsPortal';
 import { WhatWeDo } from '../components/WhatWeDo';
+import { SponsorsSection } from '../components/SponsorsSection';
 import { Footer } from '../components/Footer';
 import { ChatbotModal } from '../components/ChatbotModal';
 import CosmicCanvas from '../components/CosmicCanvas';
@@ -75,6 +76,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             onPrefetchPortal={onPrefetchPortal}
           />
           <WhatWeDo />
+          <SponsorsSection />
         </main>
 
         <Footer />

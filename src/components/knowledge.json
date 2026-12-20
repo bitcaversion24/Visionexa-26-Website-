@@ -251,7 +251,7 @@
     "id": "Visionexa:Daily timings",
     "sheet": "Visionexa",
     "question": "What are the fest timings?",
-    "answer": "Events run across two days from 11:00 AM to 5:00 PM on Day 1 and 11:00 AM to 4:30 PM on Day 2.",
+    "answer": "Events run from 11:00 AM to 5:30 PM on Day 1 and from 9:00 AM to 5:00 PM on Day 2 (including the Closing Ceremony from 4:00 PM to 5:00 PM in the Auditorium).",
     "status": "APPROVED",
     "aliases": ""
   },
@@ -339,8 +339,8 @@
     "id": "Events:Event schedules",
     "sheet": "Events",
     "question": "Event schedules",
-    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
-    "status": "PENDING",
+    "answer": "Day 1: Hackathon (11:00 AM – 1:30 PM, Auditorium), Kill Code / BGMI (11:00 AM – 2:30 PM, Lab), Game of Goals / FIFA (11:30 AM – 1:30 PM, Lab), Beyond the Boundary – Knockouts / Box Cricket (11:30 AM – 2:30 PM, Quadrangle), Clash of Ideologies / Debate (1:00 PM – 3:00 PM, 1 Law), Code Breaker / Reverse Engineering (2:30 PM – 4:00 PM, Lab), The Last Clue / Treasure Hunt (3:00 PM – 5:00 PM, Across Churchgate), No Way Out / Digital Escape Room (4:30 PM – 5:30 PM, Sports Room). Day 2: Power Play / Tug of War (9:00 AM – 10:30 AM, Quadrangle), The Showdown / Talent Show (12:00 PM – 3:00 PM, Auditorium), Think Tank 2.0 / Pitch (1:00 PM – 3:00 PM, Lab), Strike the Doom / Carrom (1:30 PM – 3:30 PM, Foyer), Net Ninja's / Table Tennis (1:30 PM – 3:30 PM, Foyer), Checkmate 404 / Chess (1:30 PM – 3:30 PM, 1 Law), Closing Ceremony (4:00 PM – 5:00 PM, Auditorium).",
+    "status": "APPROVED",
     "aliases": ""
   },
   {
@@ -363,8 +363,8 @@
     "id": "Events:Daily fest timings",
     "sheet": "Events",
     "question": "Daily fest timings",
-    "answer": "This information has not yet been confirmed. Please check official Visionexa or BitCA announcements.",
-    "status": "PENDING",
+    "answer": "Day 1: 11:00 AM – 5:30 PM. Day 2: 9:00 AM – 5:00 PM (Closing Ceremony: 4:00 PM – 5:00 PM, Auditorium).",
+    "status": "APPROVED",
     "aliases": ""
   },
   {
